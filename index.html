@@ -777,6 +777,12 @@
       flex-shrink: 0;
     }
 
+    .pdf-icon.docx {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
     .doc-info { min-width: 0; flex: 1; }
 
     .doc-title {
@@ -1138,7 +1144,7 @@
               id="searchInput"
               class="search-input"
               type="search"
-              placeholder="Search notes, subjects, PYQs, or filenames across all folders... ( / )"
+              placeholder="Search notes, subjects, PYQs, PDFs, or DOCX across all folders... ( / )"
               autocomplete="off"
             >
             <button id="clearSearch" class="clear-search" type="button" title="Clear search">&times;</button>
@@ -1192,7 +1198,7 @@
     (function () {
       "use strict";
 
-      const LARGE_PREVIEW_LIMIT_MB = 25;
+      const LARGE_PREVIEW_LIMIT_MB = 60;
       const HEAVY_BADGE_MB = 70;
       const MEGA_BADGE_MB = 100;
 
@@ -1520,7 +1526,7 @@
         if (!isGlobalQuery && currentNode) {
           const summarySpan = document.createElement("span");
           summarySpan.textContent =
-            `${currentNode.total_pdf_count} PDFs · ${formatSize(currentNode.total_size_mb)}` +
+            `${currentNode.total_pdf_count} Files · ${formatSize(currentNode.total_size_mb)}` +
             (currentNode.children.length ? ` · ${currentNode.children.length} subfolders` : "");
           rightMeta.appendChild(summarySpan);
 
@@ -1547,10 +1553,10 @@
         const kpis = document.createElement("div");
         kpis.className = "kpi-grid";
         const kpiData = [
-          { label: "Total Documents", val: String(m.total_count), sub: `${m.unique_count} unique PDFs` },
-          { label: "Archive Volume", val: formatSize(m.unique_size_mb), sub: `${formatSize(m.total_size_mb)} across folders` },
+          { label: "Total Documents", val: String(m.total_count), sub: `${m.pdf_count || m.total_count} PDFs · ${m.docx_count || 0} DOCX` },
+          { label: "Archive Volume", val: formatSize(m.unique_size_mb), sub: `${m.unique_count} unique files` },
           { label: "Inline Preview Ready", val: String(m.pages_count), sub: `${formatSize(m.pages_size_mb)} on Pages` },
-          { label: "Heavy Books (>70 MB)", val: String(state.notes.filter((n) => n.is_heavy).length), sub: "Direct CDN download ready" },
+          { label: "Heavy Books (>70 MB)", val: String(state.notes.filter((n) => n.is_heavy).length), sub: "Size badge protected" },
         ];
         for (const k of kpiData) {
           const card = document.createElement("div");
@@ -1584,7 +1590,7 @@
             h3.textContent = sem.name;
             const stats = document.createElement("div");
             stats.className = "sem-stats";
-            stats.textContent = `${sem.children.length} sections · ${sem.total_pdf_count} PDFs · ${formatSize(sem.total_size_mb)}`;
+            stats.textContent = `${sem.children.length} sections · ${sem.total_pdf_count} Files · ${formatSize(sem.total_size_mb)}`;
             left.appendChild(h3);
             left.appendChild(stats);
 
@@ -1645,7 +1651,7 @@
 
           const meta = document.createElement("div");
           meta.className = "folder-card-meta";
-          const parts = [`${folder.total_pdf_count} PDFs`, formatSize(folder.total_size_mb)];
+          const parts = [`${folder.total_pdf_count} Files`, formatSize(folder.total_size_mb)];
           if (folder.children && folder.children.length) {
             parts.push(`${folder.children.length} subfolders`);
           }
@@ -1744,7 +1750,8 @@
             const prevBtn = document.createElement("button");
             prevBtn.type = "button";
             prevBtn.className = "btn btn-primary";
-            prevBtn.textContent = note.storage === "release" || note.size_mb > LARGE_PREVIEW_LIMIT_MB ? "Open" : "Preview";
+            const isDocx = note.file_type === "docx";
+            prevBtn.textContent = isDocx ? "Open" : (note.storage === "release" || note.size_mb > LARGE_PREVIEW_LIMIT_MB ? "Open" : "Preview");
             prevBtn.addEventListener("click", () => openReader(note.id));
 
             const dlA = document.createElement("a");
@@ -1778,9 +1785,10 @@
           const top = document.createElement("div");
           top.className = "doc-top";
 
+          const isDocx = note.file_type === "docx";
           const icon = document.createElement("div");
-          icon.className = "pdf-icon";
-          icon.textContent = "PDF";
+          icon.className = "pdf-icon" + (isDocx ? " docx" : "");
+          icon.textContent = isDocx ? "DOCX" : "PDF";
 
           const info = document.createElement("div");
           info.className = "doc-info";
@@ -1825,7 +1833,7 @@
           const prevBtn = document.createElement("button");
           prevBtn.type = "button";
           prevBtn.className = "btn btn-primary";
-          prevBtn.textContent = note.storage === "release" || note.size_mb > LARGE_PREVIEW_LIMIT_MB ? "Open / Options" : "Preview";
+          prevBtn.textContent = isDocx ? "Open" : (note.storage === "release" || note.size_mb > LARGE_PREVIEW_LIMIT_MB ? "Open" : "Preview");
           prevBtn.addEventListener("click", () => openReader(note.id));
 
           const tabBtn = document.createElement("a");
@@ -1944,7 +1952,8 @@
         el.readerActions.appendChild(dlBtn);
         el.readerActions.appendChild(closeBtn);
 
-        if (note.storage === "pages" && note.size_mb <= LARGE_PREVIEW_LIMIT_MB) {
+        const isDocx = note.file_type === "docx";
+        if (!isDocx && note.storage === "pages" && note.size_mb <= LARGE_PREVIEW_LIMIT_MB) {
           mountIframe(resolvedUrl, note.title);
         } else {
           el.readerBody.innerHTML = "";
@@ -1959,20 +1968,21 @@
           badges.className = "badge-row";
           badges.style.marginBottom = "12px";
           badges.appendChild(createBadge(formatSize(note.size_mb), sizeClass(note.size_mb)));
-          if (note.is_heavy) badges.appendChild(createBadge("Heavy PDF (> 70 MB)", "heavy"));
+          if (note.is_heavy) badges.appendChild(createBadge("Heavy (> 70 MB)", "heavy"));
           badges.appendChild(
             createBadge(
-              note.storage === "release" ? "GitHub Releases CDN" : "Inline Preview Available",
-              note.storage === "release" ? "cdn" : "inline"
+              isDocx ? "Word Document (.docx)" : (note.storage === "release" ? "Direct Download" : "Inline Ready"),
+              isDocx ? "cdn" : (note.storage === "release" ? "cdn" : "inline")
             )
           );
           card.appendChild(badges);
 
           const p = document.createElement("p");
-          p.textContent =
-            note.storage === "release"
-              ? `This large PDF (${formatSize(note.size_mb)}) is delivered via GitHub Releases CDN so the entire archive remains fast and accessible beyond GitHub Pages' 1 GB limit. Download or open it directly in your PDF viewer.`
-              : `This file is ${formatSize(note.size_mb)} (above the ${LARGE_PREVIEW_LIMIT_MB} MB auto-load threshold). Choose inline preview, new tab, or direct download.`;
+          p.textContent = isDocx
+            ? `Word document (${formatSize(note.size_mb)}) — download to view.`
+            : note.storage === "release"
+              ? `Large file (${formatSize(note.size_mb)}) — click Download or Open in New Tab.`
+              : `Large PDF (${formatSize(note.size_mb)}) — choose preview or download.`;
           card.appendChild(p);
 
           const row = document.createElement("div");
@@ -1980,7 +1990,7 @@
           row.style.flexWrap = "wrap";
           row.style.gap = "9px";
 
-          if (note.storage === "pages") {
+          if (!isDocx && note.storage === "pages") {
             const loadBtn = document.createElement("button");
             loadBtn.type = "button";
             loadBtn.className = "btn btn-primary";
@@ -1998,10 +2008,10 @@
           row.appendChild(newTab);
 
           const dl = document.createElement("a");
-          dl.className = note.storage === "release" ? "btn btn-primary" : "btn";
+          dl.className = isDocx || note.storage === "release" ? "btn btn-primary" : "btn";
           dl.href = resolvedUrl;
           dl.download = note.filename;
-          dl.textContent = `Download PDF (${formatSize(note.size_mb)})`;
+          dl.textContent = `Download (${formatSize(note.size_mb)})`;
           row.appendChild(dl);
 
           card.appendChild(row);
@@ -2134,7 +2144,7 @@
           indexTree(state.tree);
 
           const updated = manifest.generated_at ? manifest.generated_at.slice(0, 10) : "";
-          el.headerStats.textContent = `${manifest.total_count} PDFs · ${formatSize(manifest.unique_size_mb)} · ${updated}`;
+          el.headerStats.textContent = `${manifest.total_count} Files · ${formatSize(manifest.unique_size_mb)} · ${updated}`;
 
           const { folder, note } = parseHashParams();
           if (folder && state.nodeByPath.has(folder)) {

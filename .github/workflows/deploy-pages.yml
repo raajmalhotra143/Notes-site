@@ -63,6 +63,19 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install Ghostscript for PDF web optimization
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ghostscript
+
+      - name: Restore optimized PDF cache
+        uses: actions/cache@v4
+        with:
+          path: .opt-cache
+          key: pdf-opt-v1-${{ steps.lfs-hash.outputs.hash }}
+          restore-keys: |
+            pdf-opt-v1-
+
       - name: Build site bundle and manifest
         run: |
           python notes-site/scripts/build_manifest.py \
@@ -70,6 +83,8 @@ jobs:
             --output site \
             --static-src notes-site \
             --pages-cap-mb 920 \
+            --optimize-above-mb 12 \
+            --opt-cache .opt-cache \
             --release-repo "${{ github.repository }}" \
             --release-tag notes-assets \
             --release-plan .release-plan.json
