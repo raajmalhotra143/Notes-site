@@ -100,6 +100,10 @@
       overflow: hidden;
     }
 
+    .app[hidden] {
+      display: none;
+    }
+
     /* Institutional Header */
     .topbar {
       grid-column: 1 / -1;
@@ -1049,6 +1053,117 @@
       font-size: 0.9rem;
     }
 
+    /* Private Access Lock Gate */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lock-overlay[hidden] {
+      display: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 26px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .lock-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .lock-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .lock-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .lock-desc {
+      margin: 0 0 16px;
+      font-size: 0.85rem;
+      color: var(--text-2);
+    }
+
+    .lock-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .lock-input {
+      width: 100%;
+      padding: 10px 64px 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .lock-input:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .lock-remember {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-2);
+      margin-bottom: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .lock-submit {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+    }
+
+    .lock-err {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--danger);
+      min-height: 1.1em;
+    }
+
     @media (max-width: 960px) {
       .app {
         grid-template-columns: 1fr;
@@ -1102,7 +1217,7 @@
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="appShell" hidden>
     <header class="topbar">
       <div class="brand">
         <div class="crest" aria-hidden="true">MAIT</div>
@@ -1114,6 +1229,7 @@
       <div class="topbar-right">
         <span class="top-pill" id="headerStats">Loading index...</span>
         <button class="icon-btn mobile-drawer-btn" id="drawerBtn" type="button">Folders</button>
+        <button class="icon-btn" id="lockBtn" type="button" hidden title="Lock archive">Lock</button>
         <button class="icon-btn" id="themeBtn" type="button" title="Toggle light/dark mode">Dark Mode</button>
       </div>
     </header>
@@ -1195,6 +1311,36 @@
     </div>
   </div>
 
+  <div class="lock-overlay" id="lockOverlay" hidden>
+    <form class="lock-card" id="lockForm" autocomplete="off">
+      <div class="lock-head">
+        <div class="crest" aria-hidden="true">MAIT</div>
+        <div>
+          <h2 class="lock-title">Private Archive Access</h2>
+          <div class="lock-sub">MAIT Academic Notes Archive</div>
+        </div>
+      </div>
+      <p class="lock-desc">Enter your passcode to decrypt and open the repository.</p>
+      <div class="lock-field">
+        <input
+          id="passcodeInput"
+          class="lock-input"
+          type="password"
+          placeholder="Enter passcode"
+          required
+          autofocus
+        >
+        <button type="button" class="toggle-pw" id="togglePwBtn">Show</button>
+      </div>
+      <label class="lock-remember">
+        <input type="checkbox" id="rememberUnlock">
+        <span>Keep unlocked on this browser</span>
+      </label>
+      <button type="submit" class="btn btn-primary lock-submit" id="unlockBtn">Unlock Archive</button>
+      <div class="lock-err" id="lockErr" role="alert"></div>
+    </form>
+  </div>
+
   <script>
     (function () {
       "use strict";
@@ -1219,6 +1365,15 @@
       };
 
       const el = {
+        appShell: document.getElementById("appShell"),
+        lockOverlay: document.getElementById("lockOverlay"),
+        lockForm: document.getElementById("lockForm"),
+        passcodeInput: document.getElementById("passcodeInput"),
+        togglePwBtn: document.getElementById("togglePwBtn"),
+        rememberUnlock: document.getElementById("rememberUnlock"),
+        unlockBtn: document.getElementById("unlockBtn"),
+        lockErr: document.getElementById("lockErr"),
+        lockBtn: document.getElementById("lockBtn"),
         headerStats: document.getElementById("headerStats"),
         brandSub: document.getElementById("brandSub"),
         sidebar: document.getElementById("sidebar"),
@@ -2116,7 +2271,12 @@
         document.addEventListener("keydown", (ev) => {
           if (ev.key === "Escape" && !el.readerOverlay.hidden) {
             closeReader();
-          } else if (ev.key === "/" && document.activeElement !== el.searchInput) {
+          } else if (
+            el.lockOverlay.hidden &&
+            ev.key === "/" &&
+            document.activeElement !== el.searchInput &&
+            document.activeElement !== el.passcodeInput
+          ) {
             ev.preventDefault();
             el.searchInput.focus();
           }
@@ -2132,44 +2292,193 @@
         };
       }
 
+      const KEY_STORAGE_NAME = "mait-notes-aes-key";
+      let encryptedEnvelope = null;
+
+      function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      function bytesToB64(buf) {
+        const bytes = new Uint8Array(buf);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin);
+      }
+
+      async function deriveAesKeyFromPasscode(passcode, envelope) {
+        const baseKey = await window.crypto.subtle.importKey(
+          "raw",
+          new TextEncoder().encode(passcode),
+          "PBKDF2",
+          false,
+          ["deriveKey"]
+        );
+        return window.crypto.subtle.deriveKey(
+          {
+            name: "PBKDF2",
+            salt: b64ToBytes(envelope.salt),
+            iterations: envelope.iterations || 200000,
+            hash: "SHA-256",
+          },
+          baseKey,
+          { name: "AES-GCM", length: 256 },
+          true,
+          ["decrypt"]
+        );
+      }
+
+      async function decryptManifestWithKey(aesKey, envelope) {
+        const plainBuf = await window.crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: b64ToBytes(envelope.iv) },
+          aesKey,
+          b64ToBytes(envelope.ct)
+        );
+        const jsonStr = new TextDecoder().decode(plainBuf);
+        return JSON.parse(jsonStr);
+      }
+
+      function loadManifestIntoState(manifest) {
+        state.manifest = manifest;
+        state.notes = Array.isArray(manifest.notes) ? manifest.notes : [];
+        state.noteById = new Map(state.notes.map((n) => [n.id, n]));
+        state.nodeByPath = new Map();
+        state.expandedPaths = new Set([""]);
+        state.tree = manifest.tree || buildFallbackTree(state.notes);
+        indexTree(state.tree);
+
+        const updated = manifest.generated_at ? manifest.generated_at.slice(0, 10) : "";
+        el.headerStats.textContent = `${manifest.total_count} Files · ${formatSize(manifest.unique_size_mb)} · ${updated}`;
+
+        const { folder, note } = parseHashParams();
+        if (folder && state.nodeByPath.has(folder)) {
+          state.currentFolderPath = folder;
+          expandAncestors(folder);
+        } else {
+          state.currentFolderPath = "";
+          for (const sem of state.tree.children || []) {
+            state.expandedPaths.add(sem.path);
+          }
+        }
+
+        el.lockOverlay.hidden = true;
+        el.appShell.hidden = false;
+        renderTree();
+        renderExplorer();
+
+        if (note && state.noteById.has(note)) {
+          openReader(note);
+        }
+      }
+
+      function lockPortal() {
+        sessionStorage.removeItem(KEY_STORAGE_NAME);
+        localStorage.removeItem(KEY_STORAGE_NAME);
+        closeReader();
+        state.manifest = null;
+        state.notes = [];
+        state.nodeByPath.clear();
+        state.noteById.clear();
+        el.treeScroll.innerHTML = "";
+        el.explorerScroll.innerHTML = "";
+        el.appShell.hidden = true;
+        el.passcodeInput.value = "";
+        el.lockErr.textContent = "";
+        el.lockOverlay.hidden = false;
+        el.passcodeInput.focus();
+      }
+
+      function wireLockEvents() {
+        el.togglePwBtn.addEventListener("click", () => {
+          const showing = el.passcodeInput.type === "text";
+          el.passcodeInput.type = showing ? "password" : "text";
+          el.togglePwBtn.textContent = showing ? "Show" : "Hide";
+        });
+
+        el.lockBtn.addEventListener("click", lockPortal);
+
+        el.lockForm.addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          if (!encryptedEnvelope) return;
+          const passcode = el.passcodeInput.value;
+          if (!passcode) return;
+
+          el.unlockBtn.disabled = true;
+          el.unlockBtn.textContent = "Unlocking...";
+          el.lockErr.textContent = "";
+
+          try {
+            const aesKey = await deriveAesKeyFromPasscode(passcode, encryptedEnvelope);
+            const manifest = await decryptManifestWithKey(aesKey, encryptedEnvelope);
+            const rawKey = await window.crypto.subtle.exportKey("raw", aesKey);
+            const b64Key = bytesToB64(rawKey);
+            sessionStorage.setItem(KEY_STORAGE_NAME, b64Key);
+            if (el.rememberUnlock.checked) {
+              localStorage.setItem(KEY_STORAGE_NAME, b64Key);
+            } else {
+              localStorage.removeItem(KEY_STORAGE_NAME);
+            }
+            el.lockBtn.hidden = false;
+            loadManifestIntoState(manifest);
+          } catch (_err) {
+            el.lockErr.textContent = "Incorrect passcode. Please try again.";
+            el.passcodeInput.select();
+          } finally {
+            el.unlockBtn.disabled = false;
+            el.unlockBtn.textContent = "Unlock Archive";
+          }
+        });
+      }
+
       async function init() {
         wireEvents();
+        wireLockEvents();
         try {
+          const encResp = await fetch("manifest.enc.json", { cache: "no-store" });
+          if (encResp.ok) {
+            encryptedEnvelope = await encResp.json();
+            el.lockBtn.hidden = false;
+            const savedB64 = sessionStorage.getItem(KEY_STORAGE_NAME) || localStorage.getItem(KEY_STORAGE_NAME);
+            if (savedB64 && window.crypto && window.crypto.subtle) {
+              try {
+                const cachedKey = await window.crypto.subtle.importKey(
+                  "raw",
+                  b64ToBytes(savedB64),
+                  { name: "AES-GCM" },
+                  false,
+                  ["decrypt"]
+                );
+                const manifest = await decryptManifestWithKey(cachedKey, encryptedEnvelope);
+                sessionStorage.setItem(KEY_STORAGE_NAME, savedB64);
+                loadManifestIntoState(manifest);
+                return;
+              } catch (_e) {
+                sessionStorage.removeItem(KEY_STORAGE_NAME);
+                localStorage.removeItem(KEY_STORAGE_NAME);
+              }
+            }
+            el.lockOverlay.hidden = false;
+            el.passcodeInput.focus();
+            return;
+          }
+
           const resp = await fetch("manifest.json", { cache: "no-store" });
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
           const manifest = await resp.json();
-
-          state.manifest = manifest;
-          state.notes = Array.isArray(manifest.notes) ? manifest.notes : [];
-          state.noteById = new Map(state.notes.map((n) => [n.id, n]));
-          state.tree = manifest.tree || buildFallbackTree(state.notes);
-          indexTree(state.tree);
-
-          const updated = manifest.generated_at ? manifest.generated_at.slice(0, 10) : "";
-          el.headerStats.textContent = `${manifest.total_count} Files · ${formatSize(manifest.unique_size_mb)} · ${updated}`;
-
-          const { folder, note } = parseHashParams();
-          if (folder && state.nodeByPath.has(folder)) {
-            state.currentFolderPath = folder;
-            expandAncestors(folder);
-          } else {
-            // Open semester roots by default in sidebar for instant discoverability
-            for (const sem of state.tree.children || []) {
-              state.expandedPaths.add(sem.path);
-            }
-          }
-
-          renderTree();
-          renderExplorer();
-
-          if (note && state.noteById.has(note)) {
-            openReader(note);
-          }
+          loadManifestIntoState(manifest);
         } catch (err) {
+          el.appShell.hidden = false;
           el.headerStats.textContent = "Index load error";
           const box = document.createElement("div");
           box.className = "empty-state";
-          box.textContent = `Failed to load manifest.json: ${err.message}`;
+          box.textContent = `Failed to load archive index: ${err.message}`;
           el.explorerScroll.innerHTML = "";
           el.explorerScroll.appendChild(box);
         }

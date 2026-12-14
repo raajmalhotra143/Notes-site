@@ -60,6 +60,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install cryptography for manifest encryption
+        run: python -m pip install --quiet cryptography
+
       - name: Install Ghostscript for PDF web optimization
         run: |
           sudo apt-get update
@@ -75,6 +78,8 @@ jobs:
             pdf-opt-v2-
 
       - name: Build site bundle and manifest
+        env:
+          SITE_PASSCODE: ${{ secrets.SITE_PASSCODE }}
         run: |
           python notes-site/scripts/build_manifest.py \
             --source mait-notes \
@@ -83,6 +88,7 @@ jobs:
             --pages-cap-mb 920 \
             --optimize-above-mb 8 \
             --opt-cache .opt-cache \
+            --passcode-env SITE_PASSCODE \
             --release-repo "${{ github.repository }}" \
             --release-tag notes-assets \
             --release-plan .release-plan.json

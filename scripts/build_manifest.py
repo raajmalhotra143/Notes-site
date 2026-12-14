@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -271,6 +272,34 @@ def maybe_optimize_pdfs(
             blob["optimized"] = did_opt
 
 
+def encrypt_manifest_bytes(plaintext: bytes, passcode: str) -> dict:
+    """Encrypt manifest JSON using PBKDF2-SHA256 + AES-256-GCM for Web Crypto decryption."""
+    iterations = 200_000
+    salt = os.urandom(16)
+    iv = os.urandom(12)
+    key = hashlib.pbkdf2_hmac("sha256", passcode.encode("utf-8"), salt, iterations, dklen=32)
+
+    try:
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+        ct_and_tag = AESGCM(key).encrypt(iv, plaintext, None)
+    except ImportError:
+        from Cryptodome.Cipher import AES
+
+        cipher = AES.new(key, AES.MODE_GCM, nonce=iv)
+        ct, tag = cipher.encrypt_and_digest(plaintext)
+        ct_and_tag = ct + tag
+
+    return {
+        "v": 1,
+        "kdf": "PBKDF2-SHA256",
+        "iterations": iterations,
+        "salt": base64.b64encode(salt).decode("ascii"),
+        "iv": base64.b64encode(iv).decode("ascii"),
+        "ct": base64.b64encode(ct_and_tag).decode("ascii"),
+    }
+
+
 def build_site(
     source_dir: Path,
     output_dir: Path,
@@ -282,6 +311,7 @@ def build_site(
     pages_only: bool,
     optimize_above_mb: int,
     opt_cache_dir: Path | None,
+    passcode: str | None = None,
 ) -> dict:
     if not source_dir.is_dir():
         raise FileNotFoundError(f"Source directory does not exist: {source_dir}")
@@ -468,10 +498,22 @@ def build_site(
     }
 
     manifest_path = output_dir / "manifest.json"
-    manifest_path.write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    enc_manifest_path = output_dir / "manifest.enc.json"
+    if passcode:
+        plaintext = json.dumps(manifest, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        envelope = encrypt_manifest_bytes(plaintext, passcode)
+        enc_manifest_path.write_text(
+            json.dumps(envelope, separators=(",", ":")) + "\n",
+            encoding="utf-8",
+        )
+        manifest_path.unlink(missing_ok=True)
+        print("Encrypted manifest written to manifest.enc.json (plaintext manifest omitted).")
+    else:
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        enc_manifest_path.unlink(missing_ok=True)
 
     if release_plan_path is not None:
         release_plan_path.parent.mkdir(parents=True, exist_ok=True)
@@ -566,7 +608,17 @@ def main() -> int:
         action="store_true",
         help="Skip overflow files instead of routing them to GitHub Releases.",
     )
+    parser.add_argument(
+        "--passcode-env",
+        default=None,
+        help="Environment variable name holding a passcode to encrypt manifest.enc.json.",
+    )
     args = parser.parse_args()
+
+    passcode = os.environ.get(args.passcode_env, "") if args.passcode_env else ""
+    if args.passcode_env and not passcode:
+        print(f"ERROR: Environment variable {args.passcode_env} is empty or unset.", file=sys.stderr)
+        return 1
 
     try:
         build_site(
@@ -580,6 +632,7 @@ def main() -> int:
             pages_only=args.pages_only,
             optimize_above_mb=args.optimize_above_mb,
             opt_cache_dir=args.opt_cache.resolve() if args.opt_cache else None,
+            passcode=passcode or None,
         )
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
