@@ -1,0 +1,98 @@
+name: Build and Deploy Notes-site
+
+on:
+  push:
+    branches:
+      - main
+      - sync-trigger
+  schedule:
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout Notes-site (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: notes-site
+
+      - name: Checkout Mait-notes pointers
+        uses: actions/checkout@v4
+        with:
+          repository: raajmalhotra143/Mait-notes
+          ssh-key: ${{ secrets.MAIT_NOTES_DEPLOY_KEY }}
+          path: mait-notes
+          lfs: false
+
+      - name: Compute Mait-notes LFS hash
+        id: lfs-hash
+        run: |
+          HASH=$(git -C mait-notes ls-files -s | sha256sum | cut -d' ' -f1)
+          echo "hash=$HASH" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Git LFS objects cache
+        uses: actions/cache@v4
+        with:
+          path: mait-notes/.git/lfs/objects
+          key: mait-notes-lfs-${{ steps.lfs-hash.outputs.hash }}
+          restore-keys: |
+            mait-notes-lfs-
+
+      - name: Pull Git LFS PDFs
+        run: |
+          git -C mait-notes lfs pull
+          git -C mait-notes lfs checkout
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build site bundle and manifest
+        run: |
+          python notes-site/scripts/build_manifest.py \
+            --source mait-notes \
+            --output site \
+            --static-src notes-site \
+            --pages-cap-mb 920 \
+            --release-repo "${{ github.repository }}" \
+            --release-tag notes-assets \
+            --release-plan .release-plan.json
+
+      - name: Sync overflow large PDFs to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python notes-site/scripts/sync_release_assets.py \
+            --plan .release-plan.json \
+            --repo "${{ github.repository }}" \
+            --tag notes-assets \
+            --target main \
+            --prune
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
