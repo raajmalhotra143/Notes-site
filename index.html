@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MAIT Academic Notes Archive</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <style>
     :root {
       --bg: #f4f6fb;
@@ -1198,7 +1199,7 @@
     (function () {
       "use strict";
 
-      const LARGE_PREVIEW_LIMIT_MB = 60;
+      const LARGE_PREVIEW_LIMIT_MB = 65;
       const HEAVY_BADGE_MB = 70;
       const MEGA_BADGE_MB = 100;
 
@@ -1653,7 +1654,8 @@
           meta.className = "folder-card-meta";
           const parts = [`${folder.total_pdf_count} Files`, formatSize(folder.total_size_mb)];
           if (folder.children && folder.children.length) {
-            parts.push(`${folder.children.length} subfolders`);
+            const n = folder.children.length;
+            parts.push(`${n} ${n === 1 ? "subfolder" : "subfolders"}`);
           }
           meta.textContent = parts.join(" · ");
 

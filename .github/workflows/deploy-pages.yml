@@ -19,11 +19,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build_and_deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout Notes-site (main)
         uses: actions/checkout@v4
@@ -69,12 +66,13 @@ jobs:
           sudo apt-get install -y ghostscript
 
       - name: Restore optimized PDF cache
-        uses: actions/cache@v4
+        id: opt-cache
+        uses: actions/cache/restore@v4
         with:
           path: .opt-cache
-          key: pdf-opt-v1-${{ steps.lfs-hash.outputs.hash }}
+          key: pdf-opt-v2-${{ steps.lfs-hash.outputs.hash }}
           restore-keys: |
-            pdf-opt-v1-
+            pdf-opt-v2-
 
       - name: Build site bundle and manifest
         run: |
@@ -83,11 +81,18 @@ jobs:
             --output site \
             --static-src notes-site \
             --pages-cap-mb 920 \
-            --optimize-above-mb 12 \
+            --optimize-above-mb 8 \
             --opt-cache .opt-cache \
             --release-repo "${{ github.repository }}" \
             --release-tag notes-assets \
             --release-plan .release-plan.json
+
+      - name: Save optimized PDF cache
+        if: steps.opt-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .opt-cache
+          key: pdf-opt-v2-${{ steps.lfs-hash.outputs.hash }}
 
       - name: Sync overflow large PDFs to GitHub Release
         env:
@@ -107,6 +112,16 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Wait for artifact index propagation
+        run: sleep 10
 
       - name: Deploy to GitHub Pages
         id: deployment

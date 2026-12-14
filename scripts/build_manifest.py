@@ -167,7 +167,7 @@ def optimize_single_pdf(
     orig_size: int,
     opt_cache_dir: Path,
 ) -> tuple[str, Path, int, bool]:
-    """Compress an oversized PDF using Ghostscript /ebook settings if beneficial."""
+    """Compress an oversized PDF using Ghostscript if beneficial."""
     cached_pdf = opt_cache_dir / f"{file_hash}.pdf"
     skip_marker = opt_cache_dir / f"{file_hash}.skip"
 
@@ -176,6 +176,9 @@ def optimize_single_pdf(
     if skip_marker.is_file():
         return (file_hash, src_path, orig_size, False)
 
+    # Use tighter 115 DPI for very large (>20 MiB) scanned PDFs so more fit on Pages
+    dpi = 115 if orig_size > 20 * MIB else 150
+    mono_dpi = 250 if orig_size > 20 * MIB else 300
     tmp_out = opt_cache_dir / f"{file_hash}.tmp.pdf"
     cmd = [
         gs_bin,
@@ -183,11 +186,11 @@ def optimize_single_pdf(
         "-dCompatibilityLevel=1.4",
         "-dPDFSETTINGS=/ebook",
         "-dDownsampleColorImages=true",
-        "-dColorImageResolution=150",
+        f"-dColorImageResolution={dpi}",
         "-dDownsampleGrayImages=true",
-        "-dGrayImageResolution=150",
+        f"-dGrayImageResolution={dpi}",
         "-dDownsampleMonoImages=true",
-        "-dMonoImageResolution=300",
+        f"-dMonoImageResolution={mono_dpi}",
         "-dDetectDuplicateImages=true",
         "-dCompressFonts=true",
         "-dSubsetFonts=true",
@@ -207,7 +210,7 @@ def optimize_single_pdf(
                 tmp_out.replace(cached_pdf)
                 print(
                     f"  Optimized {src_path.name}: "
-                    f"{orig_size / MIB:.2f} -> {new_size / MIB:.2f} MiB"
+                    f"{orig_size / MIB:.2f} -> {new_size / MIB:.2f} MiB ({dpi} DPI)"
                 )
                 return (file_hash, cached_pdf, new_size, True)
     except Exception as exc:
@@ -232,10 +235,12 @@ def maybe_optimize_pdfs(
 
     opt_cache_dir.mkdir(parents=True, exist_ok=True)
     threshold_bytes = optimize_above_mb * MIB
+    max_opt_bytes = 130 * MIB
     targets = [
         b
         for b in unique_blobs
-        if b["canonical"]["file_type"] == "pdf" and b["orig_size_bytes"] > threshold_bytes
+        if b["canonical"]["file_type"] == "pdf"
+        and threshold_bytes < b["orig_size_bytes"] <= max_opt_bytes
     ]
     if not targets:
         return
@@ -307,10 +312,15 @@ def build_site(
 
     maybe_optimize_pdfs(unique_blobs, optimize_above_mb, opt_cache_dir)
 
-    # Pack smallest unique effective blobs first into GitHub Pages up to pages_cap_mb
+    # Pack <65 MiB PDFs first (so all <=65 MiB PDFs preview inline), then remaining PDFs & DOCX
     pages_cap_bytes = pages_cap_mb * MIB
+    inline_priority_limit = 65 * MIB
     unique_blobs.sort(
-        key=lambda b: (b["effective_size_bytes"], b["canonical"]["rel_posix"].lower())
+        key=lambda b: (
+            0 if (b["canonical"]["file_type"] == "pdf" and b["effective_size_bytes"] < inline_priority_limit) else 1,
+            b["effective_size_bytes"],
+            b["canonical"]["rel_posix"].lower(),
+        )
     )
 
     blob_assignment: dict[str, dict] = {}
@@ -368,10 +378,11 @@ def build_site(
     output_dir.mkdir(parents=True, exist_ok=True)
     notes_dir.mkdir(parents=True, exist_ok=True)
 
-    index_src = static_src / "index.html"
-    index_dst = output_dir / "index.html"
-    if index_src.is_file() and index_src.resolve() != index_dst.resolve():
-        shutil.copy2(index_src, index_dst)
+    for static_name in ("index.html", "favicon.svg"):
+        src_file = static_src / static_name
+        dst_file = output_dir / static_name
+        if src_file.is_file() and src_file.resolve() != dst_file.resolve():
+            shutil.copy2(src_file, dst_file)
     (output_dir / ".nojekyll").write_text("", encoding="utf-8")
 
     copied_hashes: set[str] = set()
