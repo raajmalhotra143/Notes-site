@@ -4,4 +4,3 @@ mait-notes/
 __pycache__/
 *.pyc
 .release-plan.json
-.sync-timestamp
