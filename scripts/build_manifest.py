@@ -51,19 +51,78 @@ def safe_asset_name(sha256_hex: str, filename: str) -> str:
     return f"{sha256_hex[:12]}-{slug}.pdf"
 
 
-def parse_hierarchy(rel_posix: str) -> tuple[str, str, str]:
-    """Return (folder_label, semester_label, subject_label) from a relative POSIX path."""
+def parse_hierarchy(rel_posix: str) -> tuple[list[str], str, str, str]:
+    """Return (folder_parts, folder_label, semester_label, subject_label) from a relative POSIX path."""
     parts = rel_posix.split("/")[:-1]
     if parts and parts[0].lower() in {"mait_notes", "mait-notes"}:
         parts = parts[1:]
 
     if not parts:
-        return ("General", "General", "General")
+        return (["General"], "General", "General", "General")
 
     folder_label = " / ".join(parts)
     semester_label = parts[0]
     subject_label = parts[1] if len(parts) > 1 else parts[0]
-    return (folder_label, semester_label, subject_label)
+    return (parts, folder_label, semester_label, subject_label)
+
+
+def build_folder_tree(notes_entries: list[dict]) -> dict:
+    """Build a recursive folder tree mirroring the Mait-notes directory hierarchy."""
+    root: dict = {
+        "name": "Mait_notes",
+        "path": "",
+        "children_map": {},
+        "note_ids": [],
+        "direct_bytes": 0,
+        "direct_heavy": 0,
+    }
+
+    for entry in notes_entries:
+        node = root
+        parts = entry["folder_parts"]
+        if parts == ["General"] and "/" not in entry["rel_path"]:
+            parts = []
+        prefix: list[str] = []
+        for part in parts:
+            prefix.append(part)
+            children_map = node["children_map"]
+            if part not in children_map:
+                children_map[part] = {
+                    "name": part,
+                    "path": "/".join(prefix),
+                    "children_map": {},
+                    "note_ids": [],
+                    "direct_bytes": 0,
+                    "direct_heavy": 0,
+                }
+            node = children_map[part]
+        node["note_ids"].append(entry["id"])
+        node["direct_bytes"] += entry["size_bytes"]
+        if entry["is_heavy"]:
+            node["direct_heavy"] += 1
+
+    def finalize(node: dict) -> dict:
+        children = [
+            finalize(child)
+            for child in sorted(node["children_map"].values(), key=lambda c: c["name"].lower())
+        ]
+        direct_count = len(node["note_ids"])
+        total_count = direct_count + sum(c["total_pdf_count"] for c in children)
+        total_bytes = node["direct_bytes"] + sum(c["total_bytes"] for c in children)
+        heavy_count = node["direct_heavy"] + sum(c["heavy_count"] for c in children)
+        return {
+            "name": node["name"],
+            "path": node["path"],
+            "direct_pdf_count": direct_count,
+            "total_pdf_count": total_count,
+            "total_bytes": total_bytes,
+            "total_size_mb": round(total_bytes / MIB, 2),
+            "heavy_count": heavy_count,
+            "note_ids": node["note_ids"],
+            "children": children,
+        }
+
+    return finalize(root)
 
 
 def scan_pdfs(source_dir: Path) -> list[dict]:
@@ -206,7 +265,7 @@ def build_site(
 
     for idx, rec in enumerate(records):
         assign = blob_assignment[rec["sha256"]]
-        folder_label, semester_label, subject_label = parse_hierarchy(rec["rel_posix"])
+        folder_parts, folder_label, semester_label, subject_label = parse_hierarchy(rec["rel_posix"])
         size_bytes = rec["size_bytes"]
         size_mb = round(size_bytes / MIB, 2)
         entry = {
@@ -214,6 +273,7 @@ def build_site(
             "title": clean_title(rec["filename"]),
             "filename": rec["filename"],
             "rel_path": rec["rel_posix"],
+            "folder_parts": folder_parts,
             "folder": folder_label,
             "semester": semester_label,
             "subject": subject_label,
@@ -256,6 +316,7 @@ def build_site(
             {"name": name, "count": count}
             for name, count in sorted(folder_counts.items(), key=lambda x: x[0].lower())
         ],
+        "tree": build_folder_tree(notes_entries),
         "notes": notes_entries,
     }
 

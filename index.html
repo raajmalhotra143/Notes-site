@@ -3,31 +3,77 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MAIT Notes Library</title>
+  <title>MAIT Academic Notes Archive</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: #121931;
-      --panel-2: #17203d;
-      --border: #26325b;
-      --text: #eef2ff;
-      --muted: #9aa7cc;
-      --accent: #60a5fa;
-      --accent-strong: #3b82f6;
-      --accent-soft: rgba(96, 165, 250, 0.14);
-      --warn: #fbbf24;
-      --warn-soft: rgba(251, 191, 36, 0.16);
-      --danger: #f87171;
-      --danger-soft: rgba(248, 113, 113, 0.16);
-      --ok: #34d399;
-      --ok-soft: rgba(52, 211, 153, 0.15);
-      --radius: 12px;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafd;
+      --surface-hover: #eef3fb;
+      --border: #dce3f0;
+      --border-strong: #c2cde2;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-dark: #1e3a8a;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --folder: #d97706;
+      --folder-soft: #fef3c7;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --cdn: #4338ca;
+      --cdn-bg: #eef2ff;
+      --cdn-border: #c7d2fe;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.22);
+      --radius: 10px;
+      --radius-lg: 14px;
     }
 
-    * {
-      box-sizing: border-box;
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #11192d;
+      --surface-2: #162038;
+      --surface-hover: #1d2a47;
+      --border: #243150;
+      --border-strong: #33446c;
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-dark: #93c5fd;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-border: rgba(96, 165, 250, 0.35);
+      --folder: #fbbf24;
+      --folder-soft: rgba(251, 191, 36, 0.14);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.14);
+      --warn-border: rgba(251, 191, 36, 0.35);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.13);
+      --ok-border: rgba(52, 211, 153, 0.32);
+      --cdn: #a5b4fc;
+      --cdn-bg: rgba(99, 102, 241, 0.16);
+      --cdn-border: rgba(129, 140, 248, 0.35);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
+
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -35,487 +81,1014 @@
       height: 100%;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Noto Sans", sans-serif;
       line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
     }
 
     .app {
       display: grid;
-      grid-template-columns: 380px 1fr;
+      grid-template-columns: 310px 1fr;
       grid-template-rows: auto 1fr;
       height: 100vh;
       overflow: hidden;
     }
 
+    /* Institutional Header */
     .topbar {
       grid-column: 1 / -1;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 18px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      z-index: 20;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 13px;
+      min-width: 0;
     }
 
-    .brand-icon {
-      width: 36px;
-      height: 36px;
+    .crest {
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #fff;
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 16px;
-      color: #fff;
+      font-size: 0.86rem;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-text { min-width: 0; }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.77rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       flex-shrink: 0;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.08rem;
-      letter-spacing: -0.01em;
-    }
-
-    .stats-line {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .mobile-toggle {
-      display: none;
-      background: var(--panel-2);
-      color: var(--text);
+    .top-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.85rem;
-      cursor: pointer;
+      color: var(--text-2);
+      white-space: nowrap;
     }
 
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .mobile-drawer-btn {
+      display: none;
+    }
+
+    /* Sidebar Directory Tree */
     .sidebar {
-      background: var(--panel);
+      background: var(--surface);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       min-height: 0;
     }
 
-    .search-box {
-      padding: 12px;
+    .sidebar-head {
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .search-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 10px 36px 10px 12px;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
-    .clear-btn {
-      position: absolute;
-      right: 8px;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 1rem;
-      padding: 4px 6px;
-      display: none;
-    }
-
-    .clear-btn.visible {
-      display: inline-block;
-    }
-
-    .filter-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.76rem;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    .chip:hover {
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    .chip.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
-    .folder-list {
-      overflow-y: auto;
-      padding: 10px;
-      flex: 1;
-    }
-
-    .folder-group {
-      margin-bottom: 8px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: rgba(23, 32, 61, 0.55);
-      overflow: hidden;
-    }
-
-    .folder-summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 9px 11px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 0.82rem;
+    }
+
+    .sidebar-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .tree-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tiny-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
       font-weight: 600;
-      color: #dbe4ff;
+      cursor: pointer;
+    }
+
+    .tiny-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .tree-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .tree-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
       user-select: none;
+      transition: background 0.12s ease;
+      margin-bottom: 1px;
     }
 
-    .folder-summary::-webkit-details-marker {
-      display: none;
+    .tree-row:hover {
+      background: var(--surface-hover);
     }
 
-    .folder-summary:hover {
-      background: rgba(96, 165, 250, 0.08);
+    .tree-row.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 600;
     }
 
-    .folder-name {
+    .tree-caret {
+      width: 18px;
+      height: 18px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      border-radius: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .tree-caret:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .tree-caret.leaf {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .tree-caret svg {
+      transition: transform 0.15s ease;
+    }
+
+    .tree-caret.open svg {
+      transform: rotate(90deg);
+    }
+
+    .tree-folder-icon {
+      color: var(--folder);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .tree-label {
+      font-size: 0.81rem;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      flex: 1;
+      min-width: 0;
     }
 
-    .count-pill {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 1px 7px;
-      font-size: 0.72rem;
-      flex-shrink: 0;
-    }
-
-    .note-items {
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .note-btn {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: none;
-      border-bottom: 1px solid rgba(38, 50, 91, 0.55);
-      padding: 9px 11px;
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      transition: background 0.12s ease;
-    }
-
-    .note-btn:last-child {
-      border-bottom: none;
-    }
-
-    .note-btn:hover {
-      background: rgba(96, 165, 250, 0.09);
-    }
-
-    .note-btn.active {
-      background: var(--accent-soft);
-      box-shadow: inset 3px 0 0 var(--accent);
-    }
-
-    .note-title {
-      font-size: 0.84rem;
-      font-weight: 500;
-      word-break: break-word;
-    }
-
-    .note-sub {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-top: 2px;
-      word-break: break-all;
-    }
-
-    .badges {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 3px;
-      flex-shrink: 0;
-    }
-
-    .badge {
+    .tree-count {
       font-size: 0.7rem;
       font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-      border: 1px solid var(--border);
-      background: var(--bg);
       color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0 6px;
+      flex-shrink: 0;
     }
 
-    .badge.heavy {
-      background: var(--warn-soft);
-      border-color: rgba(251, 191, 36, 0.45);
-      color: var(--warn);
+    .tree-row.active .tree-count {
+      background: var(--surface);
+      border-color: var(--accent-border);
+      color: var(--accent);
     }
 
-    .badge.mega {
-      background: var(--danger-soft);
-      border-color: rgba(248, 113, 113, 0.45);
-      color: var(--danger);
+    .tree-children {
+      padding-left: 14px;
+      border-left: 1px dashed var(--border);
+      margin-left: 16px;
     }
 
-    .badge.cdn {
-      background: rgba(99, 102, 241, 0.16);
-      border-color: rgba(129, 140, 248, 0.35);
-      color: #a5b4fc;
+    .tree-children.collapsed {
+      display: none;
     }
 
-    .viewer-pane {
+    /* Main Workspace */
+    .workspace {
       display: flex;
       flex-direction: column;
       min-width: 0;
       min-height: 0;
-      background: var(--bg);
+      overflow: hidden;
     }
 
-    .viewer-toolbar {
+    .controls-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 34px 9px 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.88rem;
+      outline: none;
+      transition: 0.15s ease;
+    }
+
+    .search-input:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      font-size: 1rem;
+      display: none;
+    }
+
+    .clear-search.visible { display: inline-block; }
+
+    .control-select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .view-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .view-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.12s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Breadcrumb + Explorer Canvas */
+    .explorer-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 22px 32px;
+    }
+
+    .breadcrumb-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 18px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(18, 25, 49, 0.75);
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
     }
 
-    .viewer-meta {
+    .crumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.84rem;
+    }
+
+    .crumb-btn {
+      border: none;
+      background: transparent;
+      padding: 3px 7px;
+      border-radius: 6px;
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .crumb-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .crumb-btn.current {
+      color: var(--text);
+      cursor: default;
+    }
+
+    .crumb-btn.current:hover {
+      background: transparent;
+    }
+
+    .crumb-sep {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .folder-summary-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Portal Overview Cards (Home) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .semester-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .sem-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .sem-card:hover {
+      border-color: var(--accent-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .sem-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sem-title {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .sem-stats {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .sem-subjects {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sub-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.12s ease;
+    }
+
+    .sub-pill:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-dark);
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    /* Subfolder Grid */
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 11px;
+      margin-bottom: 22px;
+    }
+
+    .folder-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .folder-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+
+    .folder-badge-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: var(--folder-soft);
+      color: var(--folder);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .folder-card-body {
       min-width: 0;
       flex: 1;
     }
 
-    .viewer-title {
-      font-size: 1rem;
+    .folder-card-name {
+      font-size: 0.89rem;
       font-weight: 700;
-      margin: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .viewer-crumb {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
+      color: var(--text);
       word-break: break-word;
     }
 
-    .viewer-actions {
+    .folder-card-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Documents Grid & Table */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 12px;
+    }
+
+    .doc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 11px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .doc-card:hover {
+      border-color: var(--accent-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .doc-top {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .pdf-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      display: grid;
+      place-items: center;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .doc-info { min-width: 0; flex: 1; }
+
+    .doc-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .doc-file {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .doc-path {
+      font-size: 0.73rem;
+      color: var(--accent);
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .badge-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 5px;
       align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+
+    .badge.heavy {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .badge.mega {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .badge.inline {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+
+    .badge.cdn {
+      background: var(--cdn-bg);
+      border-color: var(--cdn-border);
+      color: var(--cdn);
+    }
+
+    .doc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 8px 13px;
-      border-radius: 8px;
-      font-size: 0.83rem;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-size: 0.77rem;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      transition: 0.15s ease;
+      transition: 0.12s ease;
     }
 
     .btn:hover {
       border-color: var(--accent);
-      background: rgba(96, 165, 250, 0.14);
+      color: var(--accent);
+      background: var(--accent-soft);
     }
 
     .btn-primary {
-      background: var(--accent-strong);
-      border-color: var(--accent-strong);
+      background: var(--accent);
+      border-color: var(--accent);
       color: #fff;
     }
 
     .btn-primary:hover {
-      background: #2563eb;
-      border-color: #2563eb;
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+      color: #fff;
     }
 
-    .viewer-body {
+    /* Formal Table View */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    table.doc-table th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.doc-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    table.doc-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.doc-table tbody tr:hover {
+      background: var(--surface-hover);
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    /* Reader Overlay Modal */
+    .reader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .reader-overlay[hidden] {
+      display: none;
+    }
+
+    .reader-shell {
+      width: 100%;
+      max-width: 1280px;
+      height: 92vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .reader-bar {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reader-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .reader-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .reader-sub {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .reader-body {
       flex: 1;
       min-height: 0;
       display: flex;
-      position: relative;
+      background: var(--bg);
     }
 
     .pdf-frame {
       width: 100%;
       height: 100%;
       border: none;
-      background: #1a2238;
+      background: #1e293b;
     }
 
-    .card-center {
+    .safeguard-card {
       margin: auto;
-      max-width: 620px;
-      width: calc(100% - 32px);
-      background: var(--panel);
+      max-width: 560px;
+      width: calc(100% - 28px);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-lg);
       padding: 26px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-md);
     }
 
-    .card-center h2 {
-      margin: 0 0 8px;
-      font-size: 1.2rem;
+    .safeguard-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
     }
 
-    .card-center p {
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: 0.92rem;
+    .safeguard-card p {
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      color: var(--text-2);
     }
 
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-      gap: 10px;
-      margin: 16px 0;
-    }
-
-    .stat-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
-
-    .stat-val {
-      font-size: 1.18rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .stat-lbl {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .action-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .empty-msg {
-      padding: 20px 14px;
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 34px 20px;
       text-align: center;
       color: var(--muted);
-      font-size: 0.86rem;
+      font-size: 0.9rem;
     }
 
-    .error-banner {
-      color: var(--danger);
-      background: var(--danger-soft);
-      border: 1px solid rgba(248, 113, 113, 0.4);
-      border-radius: 8px;
-      padding: 12px;
-      font-size: 0.88rem;
-    }
-
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .app {
         grid-template-columns: 1fr;
-        grid-template-rows: auto 1fr;
       }
 
-      .mobile-toggle {
+      .top-pill {
+        display: none;
+      }
+
+      .mobile-drawer-btn {
         display: inline-flex;
       }
 
       .sidebar {
         position: fixed;
-        inset: 61px 0 0 0;
-        z-index: 30;
-        border-right: none;
-        transform: translateX(0);
+        top: 65px;
+        bottom: 0;
+        left: 0;
+        width: min(86vw, 330px);
+        z-index: 40;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
         transition: transform 0.2s ease;
       }
 
-      .sidebar.hidden-mobile {
-        transform: translateX(-100%);
-        pointer-events: none;
+      .sidebar.open-mobile {
+        transform: translateX(0);
       }
 
-      .viewer-title {
+      .explorer-scroll {
+        padding: 14px;
+      }
+
+      .controls-bar {
+        padding: 10px 14px;
+      }
+
+      .reader-overlay {
+        padding: 0;
+      }
+
+      .reader-shell {
+        height: 100vh;
+        border-radius: 0;
+      }
+
+      .reader-title {
         white-space: normal;
       }
     }
@@ -525,60 +1098,94 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-icon">M</div>
-        <div>
-          <h1>MAIT Notes Library</h1>
-          <div class="stats-line" id="statsLine">Loading library index...</div>
+        <div class="crest" aria-hidden="true">MAIT</div>
+        <div class="brand-text">
+          <h1 class="brand-title">MAIT Academic Notes Archive</h1>
+          <div class="brand-sub" id="brandSub">Maharaja Agrasen Institute of Technology · Structured Notes &amp; PYQ Repository</div>
         </div>
       </div>
-      <button class="mobile-toggle" id="mobileToggle" type="button">Browse Folders</button>
+      <div class="topbar-right">
+        <span class="top-pill" id="headerStats">Loading index...</span>
+        <button class="icon-btn mobile-drawer-btn" id="drawerBtn" type="button">Folders</button>
+        <button class="icon-btn" id="themeBtn" type="button" title="Toggle light/dark mode">Dark Mode</button>
+      </div>
     </header>
 
     <aside class="sidebar" id="sidebar">
-      <div class="search-box">
-        <div class="search-wrap">
-          <input
-            id="searchInput"
-            class="search-input"
-            type="search"
-            placeholder="Search PDFs, subjects, folders... ( / )"
-            autocomplete="off"
-          >
-          <button id="clearSearch" class="clear-btn" type="button" title="Clear search">&times;</button>
-        </div>
-        <div class="filter-chips" id="filterChips">
-          <button class="chip active" data-filter="all" type="button">All</button>
-          <button class="chip" data-filter="3rd" type="button">3rd Sem</button>
-          <button class="chip" data-filter="4th" type="button">4th Sem</button>
-          <button class="chip" data-filter="heavy" type="button">Heavy (&gt;70 MB)</button>
-          <button class="chip" data-filter="inline" type="button">Inline Ready</button>
+      <div class="sidebar-head">
+        <span class="sidebar-title">Directory Tree</span>
+        <div class="tree-actions">
+          <button class="tiny-btn" id="expandAllBtn" type="button">Expand</button>
+          <button class="tiny-btn" id="collapseAllBtn" type="button">Collapse</button>
         </div>
       </div>
-      <div class="folder-list" id="folderList">
-        <div class="empty-msg">Loading notes...</div>
+      <div class="tree-scroll" id="treeScroll">
+        <div class="empty-state">Loading directory hierarchy...</div>
       </div>
     </aside>
 
-    <main class="viewer-pane">
-      <div class="viewer-toolbar" id="viewerToolbar" hidden>
-        <div class="viewer-meta">
-          <h2 class="viewer-title" id="viewerTitle"></h2>
-          <div class="viewer-crumb" id="viewerCrumb"></div>
+    <main class="workspace">
+      <div class="controls-bar">
+        <div class="search-row">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+            </span>
+            <input
+              id="searchInput"
+              class="search-input"
+              type="search"
+              placeholder="Search notes, subjects, PYQs, or filenames across all folders... ( / )"
+              autocomplete="off"
+            >
+            <button id="clearSearch" class="clear-search" type="button" title="Clear search">&times;</button>
+          </div>
+
+          <select id="sortSelect" class="control-select" aria-label="Sort documents">
+            <option value="name-asc">Sort: Name (A–Z)</option>
+            <option value="name-desc">Sort: Name (Z–A)</option>
+            <option value="size-desc">Sort: Largest First</option>
+            <option value="size-asc">Sort: Smallest First</option>
+          </select>
+
+          <div class="view-switch" role="group" aria-label="Layout toggle">
+            <button class="view-btn active" data-view="grid" type="button">Grid</button>
+            <button class="view-btn" data-view="list" type="button">Table</button>
+          </div>
         </div>
-        <div class="viewer-actions" id="viewerActions"></div>
+
+        <div class="chips-row" id="filterChips">
+          <button class="chip active" data-filter="all" type="button">All</button>
+          <button class="chip" data-filter="3rd" type="button">3rd Sem</button>
+          <button class="chip" data-filter="4th" type="button">4th Sem</button>
+          <button class="chip" data-filter="pyq" type="button">PYQs</button>
+          <button class="chip" data-filter="akash" type="button">Akash</button>
+          <button class="chip" data-filter="imp" type="button">Important Topics</button>
+          <button class="chip" data-filter="heavy" type="button">Heavy (&gt; 70 MB)</button>
+          <button class="chip" data-filter="inline" type="button">Inline Preview</button>
+        </div>
       </div>
-      <div class="viewer-body" id="viewerBody">
-        <div class="card-center" id="welcomeCard">
-          <h2>Welcome to MAIT Notes</h2>
-          <p>
-            Select a subject folder on the left or search by topic, unit, or PYQ.
-            PDFs under 25 MB preview inline automatically; heavy PDFs (&gt; 25 MB / &gt; 70 MB)
-            require a click before downloading so mobile connections stay fast.
-          </p>
-          <div class="stat-grid" id="welcomeStats"></div>
-        </div>
+
+      <div class="explorer-scroll" id="explorerScroll">
+        <div class="empty-state">Loading repository...</div>
       </div>
     </main>
+  </div>
+
+  <div class="reader-overlay" id="readerOverlay" hidden>
+    <div class="reader-shell" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+      <div class="reader-bar">
+        <div class="reader-meta">
+          <h2 class="reader-title" id="readerTitle"></h2>
+          <div class="reader-sub" id="readerSub"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;" id="readerActions"></div>
+      </div>
+      <div class="reader-body" id="readerBody"></div>
+    </div>
   </div>
 
   <script>
@@ -591,44 +1198,56 @@
 
       const state = {
         manifest: null,
+        tree: null,
+        nodeByPath: new Map(),
+        noteById: new Map(),
         notes: [],
-        filtered: [],
-        activeFilter: "all",
+        currentFolderPath: "",
+        expandedPaths: new Set([""]),
         query: "",
-        selectedId: null,
+        filter: "all",
+        sort: "name-asc",
+        viewMode: "grid",
+        selectedNoteId: null,
       };
 
       const el = {
-        statsLine: document.getElementById("statsLine"),
+        headerStats: document.getElementById("headerStats"),
+        brandSub: document.getElementById("brandSub"),
         sidebar: document.getElementById("sidebar"),
-        mobileToggle: document.getElementById("mobileToggle"),
+        drawerBtn: document.getElementById("drawerBtn"),
+        themeBtn: document.getElementById("themeBtn"),
+        expandAllBtn: document.getElementById("expandAllBtn"),
+        collapseAllBtn: document.getElementById("collapseAllBtn"),
+        treeScroll: document.getElementById("treeScroll"),
         searchInput: document.getElementById("searchInput"),
         clearSearch: document.getElementById("clearSearch"),
+        sortSelect: document.getElementById("sortSelect"),
         filterChips: document.getElementById("filterChips"),
-        folderList: document.getElementById("folderList"),
-        viewerToolbar: document.getElementById("viewerToolbar"),
-        viewerTitle: document.getElementById("viewerTitle"),
-        viewerCrumb: document.getElementById("viewerCrumb"),
-        viewerActions: document.getElementById("viewerActions"),
-        viewerBody: document.getElementById("viewerBody"),
-        welcomeStats: document.getElementById("welcomeStats"),
+        explorerScroll: document.getElementById("explorerScroll"),
+        readerOverlay: document.getElementById("readerOverlay"),
+        readerTitle: document.getElementById("readerTitle"),
+        readerSub: document.getElementById("readerSub"),
+        readerActions: document.getElementById("readerActions"),
+        readerBody: document.getElementById("readerBody"),
       };
 
-      function encodePdfUrl(note) {
-        if (note.storage === "release") {
-          return note.url;
-        }
-        return note.url
-          .split("/")
-          .map((segment) => encodeURIComponent(segment))
-          .join("/");
+      function folderSvg(size) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6z"/></svg>`;
+      }
+
+      function chevronSvg() {
+        return `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`;
       }
 
       function formatSize(mb) {
-        if (mb >= 1024) {
-          return (mb / 1024).toFixed(2) + " GB";
-        }
+        if (mb >= 1024) return (mb / 1024).toFixed(2) + " GB";
         return mb.toFixed(mb >= 10 ? 1 : 2) + " MB";
+      }
+
+      function encodePdfUrl(note) {
+        if (note.storage === "release") return note.url;
+        return note.url.split("/").map((seg) => encodeURIComponent(seg)).join("/");
       }
 
       function createBadge(text, cls) {
@@ -638,348 +1257,909 @@
         return span;
       }
 
-      function matchesFilter(note) {
-        if (state.activeFilter === "3rd") {
-          return note.semester.toLowerCase().includes("3rd");
+      function sizeClass(mb) {
+        if (mb > MEGA_BADGE_MB) return "mega";
+        if (mb > HEAVY_BADGE_MB) return "heavy";
+        return "";
+      }
+
+      function indexTree(node) {
+        state.nodeByPath.set(node.path, node);
+        for (const child of node.children || []) {
+          indexTree(child);
         }
-        if (state.activeFilter === "4th") {
-          return note.semester.toLowerCase().includes("4th");
+      }
+
+      function buildFallbackTree(notes) {
+        const root = {
+          name: "Mait_notes",
+          path: "",
+          direct_pdf_count: 0,
+          total_pdf_count: notes.length,
+          total_size_mb: 0,
+          heavy_count: 0,
+          note_ids: [],
+          children: [],
+        };
+        const map = new Map([["", root]]);
+        for (const note of notes) {
+          const parts = Array.isArray(note.folder_parts)
+            ? note.folder_parts
+            : note.folder.split(" / ").filter(Boolean);
+          let prefix = "";
+          let parent = root;
+          for (const part of parts) {
+            prefix = prefix ? `${prefix}/${part}` : part;
+            if (!map.has(prefix)) {
+              const child = {
+                name: part,
+                path: prefix,
+                direct_pdf_count: 0,
+                total_pdf_count: 0,
+                total_size_mb: 0,
+                heavy_count: 0,
+                note_ids: [],
+                children: [],
+              };
+              map.set(prefix, child);
+              parent.children.push(child);
+            }
+            parent = map.get(prefix);
+            parent.total_pdf_count += 1;
+            parent.total_size_mb = Number((parent.total_size_mb + note.size_mb).toFixed(2));
+            if (note.is_heavy) parent.heavy_count += 1;
+          }
+          parent.note_ids.push(note.id);
+          parent.direct_pdf_count += 1;
+          root.total_size_mb = Number((root.total_size_mb + note.size_mb).toFixed(2));
+          if (note.is_heavy) root.heavy_count += 1;
         }
-        if (state.activeFilter === "heavy") {
-          return note.size_mb > HEAVY_BADGE_MB;
+        return root;
+      }
+
+      function expandAncestors(folderPath) {
+        state.expandedPaths.add("");
+        if (!folderPath) return;
+        const parts = folderPath.split("/");
+        let acc = "";
+        for (const p of parts) {
+          acc = acc ? `${acc}/${p}` : p;
+          state.expandedPaths.add(acc);
         }
-        if (state.activeFilter === "inline") {
-          return note.storage === "pages";
+      }
+
+      function renderTree() {
+        const container = el.treeScroll;
+        container.innerHTML = "";
+        if (!state.tree) return;
+
+        // Root "Home" item
+        const homeRow = document.createElement("div");
+        homeRow.className = "tree-row" + (state.currentFolderPath === "" && state.filter === "all" && !state.query ? " active" : "");
+        homeRow.innerHTML =
+          `<span class="tree-caret leaf"></span>` +
+          `<span class="tree-folder-icon">${folderSvg(15)}</span>` +
+          `<span class="tree-label">Home (All Folders)</span>` +
+          `<span class="tree-count">${state.tree.total_pdf_count}</span>`;
+        homeRow.addEventListener("click", () => navigateFolder("", true));
+        container.appendChild(homeRow);
+
+        function buildBranch(node) {
+          const wrapper = document.createElement("div");
+          const hasChildren = (node.children || []).length > 0;
+          const isExpanded = state.expandedPaths.has(node.path);
+
+          const row = document.createElement("div");
+          row.className = "tree-row" + (state.currentFolderPath === node.path ? " active" : "");
+
+          const caret = document.createElement("button");
+          caret.type = "button";
+          caret.className = "tree-caret" + (hasChildren ? (isExpanded ? " open" : "") : " leaf");
+          caret.innerHTML = chevronSvg();
+          caret.title = isExpanded ? "Collapse" : "Expand";
+          caret.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (state.expandedPaths.has(node.path)) {
+              state.expandedPaths.delete(node.path);
+            } else {
+              state.expandedPaths.add(node.path);
+            }
+            renderTree();
+          });
+
+          const icon = document.createElement("span");
+          icon.className = "tree-folder-icon";
+          icon.innerHTML = folderSvg(15);
+
+          const lbl = document.createElement("span");
+          lbl.className = "tree-label";
+          lbl.title = node.name;
+          lbl.textContent = node.name;
+
+          const cnt = document.createElement("span");
+          cnt.className = "tree-count";
+          cnt.textContent = String(node.total_pdf_count);
+
+          row.appendChild(caret);
+          row.appendChild(icon);
+          row.appendChild(lbl);
+          row.appendChild(cnt);
+          row.addEventListener("click", () => navigateFolder(node.path, true));
+          wrapper.appendChild(row);
+
+          if (hasChildren) {
+            const kids = document.createElement("div");
+            kids.className = "tree-children" + (isExpanded ? "" : " collapsed");
+            for (const child of node.children) {
+              kids.appendChild(buildBranch(child));
+            }
+            wrapper.appendChild(kids);
+          }
+
+          return wrapper;
         }
+
+        for (const topNode of state.tree.children || []) {
+          container.appendChild(buildBranch(topNode));
+        }
+      }
+
+      function matchesChip(note) {
+        const f = state.filter;
+        const folderLow = note.folder.toLowerCase();
+        const nameLow = (note.title + " " + note.filename).toLowerCase();
+        if (f === "3rd") return note.semester.toLowerCase().includes("3rd");
+        if (f === "4th") return note.semester.toLowerCase().includes("4th");
+        if (f === "pyq") return folderLow.includes("pyq") || nameLow.includes("pyq") || nameLow.includes("endterm") || nameLow.includes("midsem") || nameLow.includes("mid term");
+        if (f === "akash") return folderLow.includes("akash") || nameLow.includes("akash");
+        if (f === "imp") return folderLow.includes("important") || folderLow.includes("imp topics") || nameLow.includes("important");
+        if (f === "heavy") return note.size_mb > HEAVY_BADGE_MB;
+        if (f === "inline") return note.storage === "pages";
         return true;
       }
 
-      function applyFilter() {
-        const q = state.query.trim().toLowerCase();
-        state.filtered = state.notes.filter((note) => {
-          if (!matchesFilter(note)) return false;
-          if (!q) return true;
-          return (
-            note.title.toLowerCase().includes(q) ||
-            note.filename.toLowerCase().includes(q) ||
-            note.folder.toLowerCase().includes(q)
-          );
-        });
-        renderSidebar();
+      function sortNotes(list) {
+        const arr = [...list];
+        if (state.sort === "name-desc") {
+          arr.sort((a, b) => b.title.localeCompare(a.title));
+        } else if (state.sort === "size-desc") {
+          arr.sort((a, b) => b.size_bytes - a.size_bytes || a.title.localeCompare(b.title));
+        } else if (state.sort === "size-asc") {
+          arr.sort((a, b) => a.size_bytes - b.size_bytes || a.title.localeCompare(b.title));
+        } else {
+          arr.sort((a, b) => a.title.localeCompare(b.title));
+        }
+        return arr;
       }
 
-      function renderSidebar() {
-        const list = el.folderList;
-        list.innerHTML = "";
+      function updateUrlHash() {
+        const parts = [];
+        if (state.currentFolderPath) {
+          parts.push("folder=" + encodeURIComponent(state.currentFolderPath));
+        }
+        if (state.selectedNoteId) {
+          parts.push("note=" + encodeURIComponent(state.selectedNoteId));
+        }
+        const newHash = parts.length ? "#" + parts.join("&") : "#";
+        window.history.replaceState(null, "", newHash);
+      }
 
-        if (!state.filtered.length) {
+      function navigateFolder(folderPath, closeMobile) {
+        if (!state.nodeByPath.has(folderPath)) {
+          folderPath = "";
+        }
+        state.currentFolderPath = folderPath;
+        state.query = "";
+        state.filter = "all";
+        el.searchInput.value = "";
+        el.clearSearch.classList.remove("visible");
+        for (const c of el.filterChips.querySelectorAll(".chip")) {
+          c.classList.toggle("active", c.dataset.filter === "all");
+        }
+        expandAncestors(folderPath);
+        if (closeMobile && window.innerWidth <= 960) {
+          el.sidebar.classList.remove("open-mobile");
+        }
+        updateUrlHash();
+        renderTree();
+        renderExplorer();
+        el.explorerScroll.scrollTop = 0;
+      }
+
+      function renderBreadcrumbs(currentNode, isGlobalQuery) {
+        const bar = document.createElement("div");
+        bar.className = "breadcrumb-bar";
+
+        const crumbs = document.createElement("div");
+        crumbs.className = "crumbs";
+
+        const homeBtn = document.createElement("button");
+        homeBtn.type = "button";
+        homeBtn.className = "crumb-btn" + (!isGlobalQuery && state.currentFolderPath === "" ? " current" : "");
+        homeBtn.textContent = "Home";
+        homeBtn.addEventListener("click", () => navigateFolder("", false));
+        crumbs.appendChild(homeBtn);
+
+        if (isGlobalQuery) {
+          const sep = document.createElement("span");
+          sep.className = "crumb-sep";
+          sep.textContent = "›";
+          const label = document.createElement("span");
+          label.className = "crumb-btn current";
+          label.textContent = state.query.trim()
+            ? `Search: "${state.query.trim()}"`
+            : `Filtered View`;
+          crumbs.appendChild(sep);
+          crumbs.appendChild(label);
+        } else if (state.currentFolderPath) {
+          const parts = state.currentFolderPath.split("/");
+          let acc = "";
+          parts.forEach((part, idx) => {
+            acc = acc ? `${acc}/${part}` : part;
+            const targetPath = acc;
+            const sep = document.createElement("span");
+            sep.className = "crumb-sep";
+            sep.textContent = "›";
+            const btn = document.createElement("button");
+            btn.type = "button";
+            const isLast = idx === parts.length - 1;
+            btn.className = "crumb-btn" + (isLast ? " current" : "");
+            btn.textContent = part;
+            if (!isLast) {
+              btn.addEventListener("click", () => navigateFolder(targetPath, false));
+            }
+            crumbs.appendChild(sep);
+            crumbs.appendChild(btn);
+          });
+        }
+
+        bar.appendChild(crumbs);
+
+        const rightMeta = document.createElement("div");
+        rightMeta.className = "folder-summary-meta";
+        if (!isGlobalQuery && currentNode) {
+          const summarySpan = document.createElement("span");
+          summarySpan.textContent =
+            `${currentNode.total_pdf_count} PDFs · ${formatSize(currentNode.total_size_mb)}` +
+            (currentNode.children.length ? ` · ${currentNode.children.length} subfolders` : "");
+          rightMeta.appendChild(summarySpan);
+
+          if (state.currentFolderPath) {
+            const parentParts = state.currentFolderPath.split("/");
+            parentParts.pop();
+            const parentPath = parentParts.join("/");
+            const upBtn = document.createElement("button");
+            upBtn.type = "button";
+            upBtn.className = "btn";
+            upBtn.textContent = "↑ Up One Level";
+            upBtn.addEventListener("click", () => navigateFolder(parentPath, false));
+            rightMeta.appendChild(upBtn);
+          }
+        }
+        bar.appendChild(rightMeta);
+        return bar;
+      }
+
+      function renderHomeOverview() {
+        const frag = document.createDocumentFragment();
+        const m = state.manifest;
+
+        const kpis = document.createElement("div");
+        kpis.className = "kpi-grid";
+        const kpiData = [
+          { label: "Total Documents", val: String(m.total_count), sub: `${m.unique_count} unique PDFs` },
+          { label: "Archive Volume", val: formatSize(m.unique_size_mb), sub: `${formatSize(m.total_size_mb)} across folders` },
+          { label: "Inline Preview Ready", val: String(m.pages_count), sub: `${formatSize(m.pages_size_mb)} on Pages` },
+          { label: "Heavy Books (>70 MB)", val: String(state.notes.filter((n) => n.is_heavy).length), sub: "Direct CDN download ready" },
+        ];
+        for (const k of kpiData) {
+          const card = document.createElement("div");
+          card.className = "kpi-card";
+          card.innerHTML =
+            `<div class="kpi-label">${k.label}</div>` +
+            `<div class="kpi-val">${k.val}</div>` +
+            `<div class="kpi-sub">${k.sub}</div>`;
+          kpis.appendChild(card);
+        }
+        frag.appendChild(kpis);
+
+        const semChildren = (state.tree && state.tree.children) || [];
+        if (semChildren.length) {
+          const sec = document.createElement("div");
+          sec.className = "section-head";
+          sec.innerHTML = `<h2 class="section-title">Browse by Semester &amp; Subject</h2>`;
+          frag.appendChild(sec);
+
+          const semGrid = document.createElement("div");
+          semGrid.className = "semester-grid";
+          for (const sem of semChildren) {
+            const card = document.createElement("div");
+            card.className = "sem-card";
+
+            const top = document.createElement("div");
+            top.className = "sem-card-top";
+            const left = document.createElement("div");
+            const h3 = document.createElement("h3");
+            h3.className = "sem-title";
+            h3.textContent = sem.name;
+            const stats = document.createElement("div");
+            stats.className = "sem-stats";
+            stats.textContent = `${sem.children.length} sections · ${sem.total_pdf_count} PDFs · ${formatSize(sem.total_size_mb)}`;
+            left.appendChild(h3);
+            left.appendChild(stats);
+
+            const openBtn = document.createElement("button");
+            openBtn.type = "button";
+            openBtn.className = "btn btn-primary";
+            openBtn.textContent = "Open Folder";
+            openBtn.addEventListener("click", () => navigateFolder(sem.path, false));
+
+            top.appendChild(left);
+            top.appendChild(openBtn);
+            card.appendChild(top);
+
+            const subjects = document.createElement("div");
+            subjects.className = "sem-subjects";
+            for (const sub of sem.children) {
+              const pill = document.createElement("button");
+              pill.type = "button";
+              pill.className = "sub-pill";
+              pill.textContent = `${sub.name} (${sub.total_pdf_count})`;
+              pill.addEventListener("click", () => navigateFolder(sub.path, false));
+              subjects.appendChild(pill);
+            }
+            card.appendChild(subjects);
+            semGrid.appendChild(card);
+          }
+          frag.appendChild(semGrid);
+        }
+
+        return frag;
+      }
+
+      function renderFolderCards(subfolders) {
+        const frag = document.createDocumentFragment();
+        const head = document.createElement("div");
+        head.className = "section-head";
+        head.innerHTML = `<h2 class="section-title">Folders (${subfolders.length})</h2>`;
+        frag.appendChild(head);
+
+        const grid = document.createElement("div");
+        grid.className = "folder-grid";
+
+        for (const folder of subfolders) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "folder-card";
+
+          const icon = document.createElement("div");
+          icon.className = "folder-badge-icon";
+          icon.innerHTML = folderSvg(20);
+
+          const body = document.createElement("div");
+          body.className = "folder-card-body";
+
+          const name = document.createElement("div");
+          name.className = "folder-card-name";
+          name.textContent = folder.name;
+
+          const meta = document.createElement("div");
+          meta.className = "folder-card-meta";
+          const parts = [`${folder.total_pdf_count} PDFs`, formatSize(folder.total_size_mb)];
+          if (folder.children && folder.children.length) {
+            parts.push(`${folder.children.length} subfolders`);
+          }
+          meta.textContent = parts.join(" · ");
+
+          body.appendChild(name);
+          body.appendChild(meta);
+          if (folder.heavy_count > 0) {
+            const bRow = document.createElement("div");
+            bRow.className = "badge-row";
+            bRow.style.marginTop = "6px";
+            bRow.appendChild(createBadge(`${folder.heavy_count} Heavy (>70 MB)`, "heavy"));
+            body.appendChild(bRow);
+          }
+
+          btn.appendChild(icon);
+          btn.appendChild(body);
+          btn.addEventListener("click", () => navigateFolder(folder.path, false));
+          grid.appendChild(btn);
+        }
+
+        frag.appendChild(grid);
+        return frag;
+      }
+
+      function renderDocuments(notes, showFolderPath) {
+        const frag = document.createDocumentFragment();
+        const head = document.createElement("div");
+        head.className = "section-head";
+        head.innerHTML = `<h2 class="section-title">Documents (${notes.length})</h2>`;
+        frag.appendChild(head);
+
+        if (!notes.length) {
           const empty = document.createElement("div");
-          empty.className = "empty-msg";
-          empty.textContent = "No matching PDFs found. Try clearing filters or changing your search.";
-          list.appendChild(empty);
+          empty.className = "empty-state";
+          empty.textContent = "No matching documents found.";
+          frag.appendChild(empty);
+          return frag;
+        }
+
+        if (state.viewMode === "list") {
+          const wrap = document.createElement("div");
+          wrap.className = "table-wrap";
+          const table = document.createElement("table");
+          table.className = "doc-table";
+          table.innerHTML =
+            `<thead><tr>` +
+            `<th>Document</th>` +
+            (showFolderPath ? `<th>Folder Path</th>` : ``) +
+            `<th>Size</th>` +
+            `<th>Delivery</th>` +
+            `<th>Actions</th>` +
+            `</tr></thead>`;
+
+          const tbody = document.createElement("tbody");
+          for (const note of notes) {
+            const url = encodePdfUrl(note);
+            const tr = document.createElement("tr");
+
+            const tdName = document.createElement("td");
+            const tDiv = document.createElement("div");
+            tDiv.style.fontWeight = "600";
+            tDiv.textContent = note.title;
+            const fDiv = document.createElement("div");
+            fDiv.className = "doc-file";
+            fDiv.textContent = note.filename;
+            tdName.appendChild(tDiv);
+            tdName.appendChild(fDiv);
+            tr.appendChild(tdName);
+
+            if (showFolderPath) {
+              const tdPath = document.createElement("td");
+              tdPath.style.fontSize = "0.77rem";
+              tdPath.style.color = "var(--muted)";
+              tdPath.textContent = note.folder;
+              tr.appendChild(tdPath);
+            }
+
+            const tdSize = document.createElement("td");
+            tdSize.appendChild(createBadge(formatSize(note.size_mb), sizeClass(note.size_mb)));
+            tr.appendChild(tdSize);
+
+            const tdDel = document.createElement("td");
+            tdDel.appendChild(
+              createBadge(
+                note.storage === "release" ? "Release CDN" : "Inline Ready",
+                note.storage === "release" ? "cdn" : "inline"
+              )
+            );
+            tr.appendChild(tdDel);
+
+            const tdAct = document.createElement("td");
+            const actWrap = document.createElement("div");
+            actWrap.className = "table-actions";
+
+            const prevBtn = document.createElement("button");
+            prevBtn.type = "button";
+            prevBtn.className = "btn btn-primary";
+            prevBtn.textContent = note.storage === "release" || note.size_mb > LARGE_PREVIEW_LIMIT_MB ? "Open" : "Preview";
+            prevBtn.addEventListener("click", () => openReader(note.id));
+
+            const dlA = document.createElement("a");
+            dlA.className = "btn";
+            dlA.href = url;
+            dlA.download = note.filename;
+            dlA.textContent = "Download";
+
+            actWrap.appendChild(prevBtn);
+            actWrap.appendChild(dlA);
+            tdAct.appendChild(actWrap);
+            tr.appendChild(tdAct);
+            tbody.appendChild(tr);
+          }
+
+          table.appendChild(tbody);
+          wrap.appendChild(table);
+          frag.appendChild(wrap);
+          return frag;
+        }
+
+        const grid = document.createElement("div");
+        grid.className = "docs-grid";
+
+        for (const note of notes) {
+          const url = encodePdfUrl(note);
+          const card = document.createElement("article");
+          card.className = "doc-card";
+
+          const topWrap = document.createElement("div");
+          const top = document.createElement("div");
+          top.className = "doc-top";
+
+          const icon = document.createElement("div");
+          icon.className = "pdf-icon";
+          icon.textContent = "PDF";
+
+          const info = document.createElement("div");
+          info.className = "doc-info";
+          const title = document.createElement("div");
+          title.className = "doc-title";
+          title.textContent = note.title;
+          const fname = document.createElement("div");
+          fname.className = "doc-file";
+          fname.textContent = note.filename;
+          info.appendChild(title);
+          info.appendChild(fname);
+
+          if (showFolderPath) {
+            const pDiv = document.createElement("div");
+            pDiv.className = "doc-path";
+            pDiv.textContent = note.folder;
+            info.appendChild(pDiv);
+          }
+
+          top.appendChild(icon);
+          top.appendChild(info);
+          topWrap.appendChild(top);
+
+          const badges = document.createElement("div");
+          badges.className = "badge-row";
+          badges.style.marginTop = "10px";
+          badges.appendChild(createBadge(formatSize(note.size_mb), sizeClass(note.size_mb)));
+          if (note.is_heavy) {
+            badges.appendChild(createBadge("Heavy (> 70 MB)", "heavy"));
+          }
+          badges.appendChild(
+            createBadge(
+              note.storage === "release" ? "Release CDN" : "Inline Ready",
+              note.storage === "release" ? "cdn" : "inline"
+            )
+          );
+          topWrap.appendChild(badges);
+
+          const actions = document.createElement("div");
+          actions.className = "doc-actions";
+
+          const prevBtn = document.createElement("button");
+          prevBtn.type = "button";
+          prevBtn.className = "btn btn-primary";
+          prevBtn.textContent = note.storage === "release" || note.size_mb > LARGE_PREVIEW_LIMIT_MB ? "Open / Options" : "Preview";
+          prevBtn.addEventListener("click", () => openReader(note.id));
+
+          const tabBtn = document.createElement("a");
+          tabBtn.className = "btn";
+          tabBtn.href = url;
+          tabBtn.target = "_blank";
+          tabBtn.rel = "noopener noreferrer";
+          tabBtn.textContent = "New Tab";
+
+          const dlBtn = document.createElement("a");
+          dlBtn.className = "btn";
+          dlBtn.href = url;
+          dlBtn.download = note.filename;
+          dlBtn.textContent = "Download";
+
+          actions.appendChild(prevBtn);
+          actions.appendChild(tabBtn);
+          actions.appendChild(dlBtn);
+
+          card.appendChild(topWrap);
+          card.appendChild(actions);
+          grid.appendChild(card);
+        }
+
+        frag.appendChild(grid);
+        return frag;
+      }
+
+      function renderExplorer() {
+        const container = el.explorerScroll;
+        container.innerHTML = "";
+        if (!state.manifest) return;
+
+        const q = state.query.trim().toLowerCase();
+        const isGlobalQuery = q.length > 0 || state.filter !== "all";
+        const currentNode = state.nodeByPath.get(state.currentFolderPath) || state.tree;
+
+        container.appendChild(renderBreadcrumbs(currentNode, isGlobalQuery));
+
+        if (isGlobalQuery) {
+          const matches = state.notes.filter((note) => {
+            if (!matchesChip(note)) return false;
+            if (!q) return true;
+            return (
+              note.title.toLowerCase().includes(q) ||
+              note.filename.toLowerCase().includes(q) ||
+              note.folder.toLowerCase().includes(q)
+            );
+          });
+          container.appendChild(renderDocuments(sortNotes(matches), true));
           return;
         }
 
-        const groups = new Map();
-        for (const note of state.filtered) {
-          if (!groups.has(note.folder)) {
-            groups.set(note.folder, []);
-          }
-          groups.get(note.folder).push(note);
+        if (state.currentFolderPath === "") {
+          container.appendChild(renderHomeOverview());
+          return;
         }
 
-        const autoExpand = state.query.trim().length > 0 || state.activeFilter !== "all" || groups.size <= 4;
-
-        for (const [folderName, items] of groups.entries()) {
-          const details = document.createElement("details");
-          details.className = "folder-group";
-          if (autoExpand || items.some((n) => n.id === state.selectedId)) {
-            details.open = true;
-          }
-
-          const summary = document.createElement("summary");
-          summary.className = "folder-summary";
-
-          const titleSpan = document.createElement("span");
-          titleSpan.className = "folder-name";
-          titleSpan.title = folderName;
-          titleSpan.textContent = folderName;
-
-          const countSpan = document.createElement("span");
-          countSpan.className = "count-pill";
-          countSpan.textContent = String(items.length);
-
-          summary.appendChild(titleSpan);
-          summary.appendChild(countSpan);
-          details.appendChild(summary);
-
-          const itemContainer = document.createElement("div");
-          itemContainer.className = "note-items";
-
-          for (const note of items) {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "note-btn" + (note.id === state.selectedId ? " active" : "");
-            btn.dataset.noteId = note.id;
-
-            const left = document.createElement("div");
-            const nameEl = document.createElement("div");
-            nameEl.className = "note-title";
-            nameEl.textContent = note.title;
-            const fileEl = document.createElement("div");
-            fileEl.className = "note-sub";
-            fileEl.textContent = note.filename;
-            left.appendChild(nameEl);
-            left.appendChild(fileEl);
-
-            const badges = document.createElement("div");
-            badges.className = "badges";
-            const sizeCls =
-              note.size_mb > MEGA_BADGE_MB
-                ? "mega"
-                : note.size_mb > HEAVY_BADGE_MB
-                  ? "heavy"
-                  : "";
-            badges.appendChild(createBadge(formatSize(note.size_mb), sizeCls));
-            if (note.storage === "release") {
-              badges.appendChild(createBadge("Release CDN", "cdn"));
-            }
-
-            btn.appendChild(left);
-            btn.appendChild(badges);
-            btn.addEventListener("click", () => selectNote(note.id, true));
-            itemContainer.appendChild(btn);
-          }
-
-          details.appendChild(itemContainer);
-          list.appendChild(details);
+        if (currentNode.children && currentNode.children.length > 0) {
+          container.appendChild(renderFolderCards(currentNode.children));
         }
-      }
 
-      function renderToolbar(note, resolvedUrl) {
-        el.viewerToolbar.hidden = false;
-        el.viewerTitle.textContent = note.title;
-        el.viewerCrumb.textContent = `${note.folder}  ·  ${formatSize(note.size_mb)}${
-          note.size_mb > HEAVY_BADGE_MB ? "  ·  Heavy PDF (> 70 MB)" : ""
-        }`;
+        const directNotes = (currentNode.note_ids || [])
+          .map((id) => state.noteById.get(id))
+          .filter(Boolean);
 
-        el.viewerActions.innerHTML = "";
-
-        const openLink = document.createElement("a");
-        openLink.className = "btn";
-        openLink.href = resolvedUrl;
-        openLink.target = "_blank";
-        openLink.rel = "noopener noreferrer";
-        openLink.textContent = "Open in New Tab";
-
-        const dlLink = document.createElement("a");
-        dlLink.className = "btn btn-primary";
-        dlLink.href = resolvedUrl;
-        dlLink.download = note.filename;
-        dlLink.textContent = "Download PDF";
-
-        el.viewerActions.appendChild(openLink);
-        el.viewerActions.appendChild(dlLink);
+        if (directNotes.length > 0 || !currentNode.children.length) {
+          container.appendChild(renderDocuments(sortNotes(directNotes), false));
+        }
       }
 
       function mountIframe(resolvedUrl, title) {
-        el.viewerBody.innerHTML = "";
+        el.readerBody.innerHTML = "";
         const iframe = document.createElement("iframe");
         iframe.className = "pdf-frame";
         iframe.title = title;
         iframe.src = resolvedUrl + "#view=FitH";
-        el.viewerBody.appendChild(iframe);
+        el.readerBody.appendChild(iframe);
       }
 
-      function renderLargePrompt(note, resolvedUrl) {
-        el.viewerBody.innerHTML = "";
-        const card = document.createElement("div");
-        card.className = "card-center";
-
-        const h2 = document.createElement("h2");
-        h2.textContent = note.title;
-        card.appendChild(h2);
-
-        const pillRow = document.createElement("div");
-        pillRow.className = "pill-row";
-        const sizeCls =
-          note.size_mb > MEGA_BADGE_MB ? "mega" : note.size_mb > HEAVY_BADGE_MB ? "heavy" : "";
-        pillRow.appendChild(createBadge(formatSize(note.size_mb), sizeCls));
-        if (note.size_mb > HEAVY_BADGE_MB) {
-          pillRow.appendChild(createBadge("Heavy PDF (> 70 MB)", "heavy"));
-        }
-        pillRow.appendChild(
-          createBadge(
-            note.storage === "release" ? "Hosted on GitHub Releases CDN" : "Inline Preview Available",
-            note.storage === "release" ? "cdn" : ""
-          )
-        );
-        card.appendChild(pillRow);
-
-        const desc = document.createElement("p");
-        if (note.storage === "release") {
-          desc.textContent =
-            `This large PDF (${formatSize(note.size_mb)}) is served via GitHub Releases CDN so the full library stays fast and accessible beyond GitHub Pages' 1 GB limit. Use Download PDF or Open Link below to view it cleanly on desktop or mobile.`;
-        } else {
-          desc.textContent =
-            `This file is ${formatSize(note.size_mb)} (above the ${LARGE_PREVIEW_LIMIT_MB} MB auto-load threshold). Choose whether to load the embedded preview or open/download it directly — recommended on mobile browsers.`;
-        }
-        card.appendChild(desc);
-
-        const actions = document.createElement("div");
-        actions.className = "action-row";
-
-        if (note.storage === "pages") {
-          const previewBtn = document.createElement("button");
-          previewBtn.type = "button";
-          previewBtn.className = "btn btn-primary";
-          previewBtn.textContent = "Load Inline Preview";
-          previewBtn.addEventListener("click", () => mountIframe(resolvedUrl, note.title));
-          actions.appendChild(previewBtn);
-        }
-
-        const openBtn = document.createElement("a");
-        openBtn.className = note.storage === "release" ? "btn" : "btn";
-        openBtn.href = resolvedUrl;
-        openBtn.target = "_blank";
-        openBtn.rel = "noopener noreferrer";
-        openBtn.textContent = "Open in New Tab";
-        actions.appendChild(openBtn);
-
-        const dlBtn = document.createElement("a");
-        dlBtn.className = note.storage === "release" ? "btn btn-primary" : "btn";
-        dlBtn.href = resolvedUrl;
-        dlBtn.download = note.filename;
-        dlBtn.textContent = `Download PDF (${formatSize(note.size_mb)})`;
-        actions.appendChild(dlBtn);
-
-        card.appendChild(actions);
-        el.viewerBody.appendChild(card);
-      }
-
-      function selectNote(noteId, closeMobileSidebar) {
-        const note = state.notes.find((n) => n.id === noteId);
+      function openReader(noteId) {
+        const note = state.noteById.get(noteId);
         if (!note) return;
 
-        state.selectedId = note.id;
-        window.history.replaceState(null, "", "#note=" + encodeURIComponent(note.id));
-
-        for (const btn of el.folderList.querySelectorAll(".note-btn")) {
-          btn.classList.toggle("active", btn.dataset.noteId === note.id);
-        }
-
-        if (closeMobileSidebar && window.innerWidth <= 900) {
-          el.sidebar.classList.add("hidden-mobile");
-          el.mobileToggle.textContent = "Browse Folders";
-        }
+        state.selectedNoteId = note.id;
+        updateUrlHash();
 
         const resolvedUrl = encodePdfUrl(note);
-        renderToolbar(note, resolvedUrl);
+        el.readerTitle.textContent = note.title;
+        el.readerSub.textContent =
+          `${note.folder}  ·  ${note.filename}  ·  ${formatSize(note.size_mb)}` +
+          (note.is_heavy ? "  ·  Heavy PDF (> 70 MB)" : "");
+
+        el.readerActions.innerHTML = "";
+
+        const tabBtn = document.createElement("a");
+        tabBtn.className = "btn";
+        tabBtn.href = resolvedUrl;
+        tabBtn.target = "_blank";
+        tabBtn.rel = "noopener noreferrer";
+        tabBtn.textContent = "Open in New Tab";
+
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "btn btn-primary";
+        dlBtn.href = resolvedUrl;
+        dlBtn.download = note.filename;
+        dlBtn.textContent = `Download (${formatSize(note.size_mb)})`;
+
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "btn";
+        closeBtn.textContent = "Close (Esc)";
+        closeBtn.addEventListener("click", closeReader);
+
+        el.readerActions.appendChild(tabBtn);
+        el.readerActions.appendChild(dlBtn);
+        el.readerActions.appendChild(closeBtn);
 
         if (note.storage === "pages" && note.size_mb <= LARGE_PREVIEW_LIMIT_MB) {
           mountIframe(resolvedUrl, note.title);
         } else {
-          renderLargePrompt(note, resolvedUrl);
+          el.readerBody.innerHTML = "";
+          const card = document.createElement("div");
+          card.className = "safeguard-card";
+
+          const h3 = document.createElement("h3");
+          h3.textContent = note.title;
+          card.appendChild(h3);
+
+          const badges = document.createElement("div");
+          badges.className = "badge-row";
+          badges.style.marginBottom = "12px";
+          badges.appendChild(createBadge(formatSize(note.size_mb), sizeClass(note.size_mb)));
+          if (note.is_heavy) badges.appendChild(createBadge("Heavy PDF (> 70 MB)", "heavy"));
+          badges.appendChild(
+            createBadge(
+              note.storage === "release" ? "GitHub Releases CDN" : "Inline Preview Available",
+              note.storage === "release" ? "cdn" : "inline"
+            )
+          );
+          card.appendChild(badges);
+
+          const p = document.createElement("p");
+          p.textContent =
+            note.storage === "release"
+              ? `This large PDF (${formatSize(note.size_mb)}) is delivered via GitHub Releases CDN so the entire archive remains fast and accessible beyond GitHub Pages' 1 GB limit. Download or open it directly in your PDF viewer.`
+              : `This file is ${formatSize(note.size_mb)} (above the ${LARGE_PREVIEW_LIMIT_MB} MB auto-load threshold). Choose inline preview, new tab, or direct download.`;
+          card.appendChild(p);
+
+          const row = document.createElement("div");
+          row.style.display = "flex";
+          row.style.flexWrap = "wrap";
+          row.style.gap = "9px";
+
+          if (note.storage === "pages") {
+            const loadBtn = document.createElement("button");
+            loadBtn.type = "button";
+            loadBtn.className = "btn btn-primary";
+            loadBtn.textContent = "Load Inline Preview";
+            loadBtn.addEventListener("click", () => mountIframe(resolvedUrl, note.title));
+            row.appendChild(loadBtn);
+          }
+
+          const newTab = document.createElement("a");
+          newTab.className = "btn";
+          newTab.href = resolvedUrl;
+          newTab.target = "_blank";
+          newTab.rel = "noopener noreferrer";
+          newTab.textContent = "Open in New Tab";
+          row.appendChild(newTab);
+
+          const dl = document.createElement("a");
+          dl.className = note.storage === "release" ? "btn btn-primary" : "btn";
+          dl.href = resolvedUrl;
+          dl.download = note.filename;
+          dl.textContent = `Download PDF (${formatSize(note.size_mb)})`;
+          row.appendChild(dl);
+
+          card.appendChild(row);
+          el.readerBody.appendChild(card);
         }
+
+        el.readerOverlay.hidden = false;
       }
 
-      function renderWelcomeStats(manifest) {
-        const cards = [
-          { val: String(manifest.total_count), lbl: "Total PDF Entries" },
-          { val: String(manifest.unique_count), lbl: "Unique Files" },
-          { val: formatSize(manifest.total_size_mb), lbl: "Library Volume" },
-          { val: String(manifest.folders.length), lbl: "Subject Folders" },
-        ];
-        el.welcomeStats.innerHTML = "";
-        for (const item of cards) {
-          const box = document.createElement("div");
-          box.className = "stat-box";
-          const val = document.createElement("div");
-          val.className = "stat-val";
-          val.textContent = item.val;
-          const lbl = document.createElement("div");
-          lbl.className = "stat-lbl";
-          lbl.textContent = item.lbl;
-          box.appendChild(val);
-          box.appendChild(lbl);
-          el.welcomeStats.appendChild(box);
-        }
+      function closeReader() {
+        el.readerOverlay.hidden = true;
+        el.readerBody.innerHTML = "";
+        state.selectedNoteId = null;
+        updateUrlHash();
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem("mait-notes-theme", theme);
+        el.themeBtn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
       }
 
       function wireEvents() {
+        const savedTheme = localStorage.getItem("mait-notes-theme") || "light";
+        applyTheme(savedTheme);
+
+        el.themeBtn.addEventListener("click", () => {
+          const cur = document.documentElement.getAttribute("data-theme");
+          applyTheme(cur === "dark" ? "light" : "dark");
+        });
+
+        el.drawerBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          el.sidebar.classList.toggle("open-mobile");
+        });
+
+        document.querySelector(".workspace").addEventListener("click", () => {
+          if (window.innerWidth <= 960 && el.sidebar.classList.contains("open-mobile")) {
+            el.sidebar.classList.remove("open-mobile");
+          }
+        });
+
+        el.expandAllBtn.addEventListener("click", () => {
+          for (const path of state.nodeByPath.keys()) {
+            state.expandedPaths.add(path);
+          }
+          renderTree();
+        });
+
+        el.collapseAllBtn.addEventListener("click", () => {
+          state.expandedPaths = new Set([""]);
+          expandAncestors(state.currentFolderPath);
+          renderTree();
+        });
+
         el.searchInput.addEventListener("input", () => {
           state.query = el.searchInput.value;
           el.clearSearch.classList.toggle("visible", state.query.length > 0);
-          applyFilter();
+          renderExplorer();
         });
 
         el.clearSearch.addEventListener("click", () => {
-          el.searchInput.value = "";
           state.query = "";
+          el.searchInput.value = "";
           el.clearSearch.classList.remove("visible");
-          applyFilter();
+          renderExplorer();
           el.searchInput.focus();
         });
 
-        el.filterChips.addEventListener("click", (ev) => {
-          const btn = ev.target.closest(".chip");
-          if (!btn) return;
-          state.activeFilter = btn.dataset.filter;
-          for (const c of el.filterChips.querySelectorAll(".chip")) {
-            c.classList.toggle("active", c === btn);
-          }
-          applyFilter();
+        el.sortSelect.addEventListener("change", () => {
+          state.sort = el.sortSelect.value;
+          renderExplorer();
         });
 
-        el.mobileToggle.addEventListener("click", () => {
-          const hidden = el.sidebar.classList.toggle("hidden-mobile");
-          el.mobileToggle.textContent = hidden ? "Browse Folders" : "Close Folders";
+        for (const btn of document.querySelectorAll(".view-btn")) {
+          btn.addEventListener("click", () => {
+            state.viewMode = btn.dataset.view;
+            for (const b of document.querySelectorAll(".view-btn")) {
+              b.classList.toggle("active", b === btn);
+            }
+            renderExplorer();
+          });
+        }
+
+        el.filterChips.addEventListener("click", (ev) => {
+          const chip = ev.target.closest(".chip");
+          if (!chip) return;
+          state.filter = chip.dataset.filter;
+          for (const c of el.filterChips.querySelectorAll(".chip")) {
+            c.classList.toggle("active", c === chip);
+          }
+          renderTree();
+          renderExplorer();
+        });
+
+        el.readerOverlay.addEventListener("click", (ev) => {
+          if (ev.target === el.readerOverlay) closeReader();
         });
 
         document.addEventListener("keydown", (ev) => {
-          if (ev.key === "/" && document.activeElement !== el.searchInput) {
+          if (ev.key === "Escape" && !el.readerOverlay.hidden) {
+            closeReader();
+          } else if (ev.key === "/" && document.activeElement !== el.searchInput) {
             ev.preventDefault();
             el.searchInput.focus();
           }
         });
       }
 
+      function parseHashParams() {
+        const raw = window.location.hash.replace(/^#/, "");
+        const params = new URLSearchParams(raw);
+        return {
+          folder: params.get("folder") || "",
+          note: params.get("note") || "",
+        };
+      }
+
       async function init() {
         wireEvents();
-        if (window.innerWidth <= 900) {
-          el.mobileToggle.textContent = "Close Folders";
-        }
         try {
           const resp = await fetch("manifest.json", { cache: "no-store" });
-          if (!resp.ok) {
-            throw new Error(`HTTP ${resp.status} while loading manifest.json`);
-          }
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
           const manifest = await resp.json();
+
           state.manifest = manifest;
           state.notes = Array.isArray(manifest.notes) ? manifest.notes : [];
+          state.noteById = new Map(state.notes.map((n) => [n.id, n]));
+          state.tree = manifest.tree || buildFallbackTree(state.notes);
+          indexTree(state.tree);
 
           const updated = manifest.generated_at ? manifest.generated_at.slice(0, 10) : "";
-          el.statsLine.textContent =
-            `${manifest.total_count} PDFs (${manifest.unique_count} unique) · ` +
-            `${formatSize(manifest.unique_size_mb)} unique · Updated ${updated}`;
+          el.headerStats.textContent = `${manifest.total_count} PDFs · ${formatSize(manifest.unique_size_mb)} · ${updated}`;
 
-          renderWelcomeStats(manifest);
-          applyFilter();
-
-          const hashMatch = window.location.hash.match(/#note=([^&]+)/);
-          if (hashMatch) {
-            const targetId = decodeURIComponent(hashMatch[1]);
-            if (state.notes.some((n) => n.id === targetId)) {
-              selectNote(targetId, false);
+          const { folder, note } = parseHashParams();
+          if (folder && state.nodeByPath.has(folder)) {
+            state.currentFolderPath = folder;
+            expandAncestors(folder);
+          } else {
+            // Open semester roots by default in sidebar for instant discoverability
+            for (const sem of state.tree.children || []) {
+              state.expandedPaths.add(sem.path);
             }
           }
+
+          renderTree();
+          renderExplorer();
+
+          if (note && state.noteById.has(note)) {
+            openReader(note);
+          }
         } catch (err) {
-          el.statsLine.textContent = "Failed to load manifest.json";
-          el.folderList.innerHTML = "";
-          const banner = document.createElement("div");
-          banner.className = "error-banner";
-          banner.textContent = `Could not load library index: ${err.message}`;
-          el.folderList.appendChild(banner);
+          el.headerStats.textContent = "Index load error";
+          const box = document.createElement("div");
+          box.className = "empty-state";
+          box.textContent = `Failed to load manifest.json: ${err.message}`;
+          el.explorerScroll.innerHTML = "";
+          el.explorerScroll.appendChild(box);
         }
       }
 
