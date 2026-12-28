@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 .release-plan.json
 .opt-cache/
+.source-release-cache/
