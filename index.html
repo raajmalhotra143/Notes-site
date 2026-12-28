@@ -788,6 +788,12 @@
       border-color: var(--accent-border);
     }
 
+    .pdf-icon.xlsx {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: var(--ok-border);
+    }
+
     .doc-info { min-width: 0; flex: 1; }
 
     .doc-title {
@@ -1261,7 +1267,7 @@
               id="searchInput"
               class="search-input"
               type="search"
-              placeholder="Search notes, subjects, PYQs, PDFs, or DOCX across all folders... ( / )"
+              placeholder="Search notes, subjects, PYQs, PDFs, DOCX, or XLSX across all folders... ( / )"
               autocomplete="off"
             >
             <button id="clearSearch" class="clear-search" type="button" title="Clear search">&times;</button>
@@ -1284,6 +1290,7 @@
           <button class="chip active" data-filter="all" type="button">All</button>
           <button class="chip" data-filter="3rd" type="button">3rd Sem</button>
           <button class="chip" data-filter="4th" type="button">4th Sem</button>
+          <button class="chip" data-filter="5th" type="button">5th Sem</button>
           <button class="chip" data-filter="pyq" type="button">PYQs</button>
           <button class="chip" data-filter="akash" type="button">Akash</button>
           <button class="chip" data-filter="imp" type="button">Important Topics</button>
@@ -1572,6 +1579,7 @@
         const nameLow = (note.title + " " + note.filename).toLowerCase();
         if (f === "3rd") return note.semester.toLowerCase().includes("3rd");
         if (f === "4th") return note.semester.toLowerCase().includes("4th");
+        if (f === "5th") return note.semester.toLowerCase().includes("5th");
         if (f === "pyq") return folderLow.includes("pyq") || nameLow.includes("pyq") || nameLow.includes("endterm") || nameLow.includes("midsem") || nameLow.includes("mid term");
         if (f === "akash") return folderLow.includes("akash") || nameLow.includes("akash");
         if (f === "imp") return folderLow.includes("important") || folderLow.includes("imp topics") || nameLow.includes("important");
@@ -1708,8 +1716,11 @@
 
         const kpis = document.createElement("div");
         kpis.className = "kpi-grid";
+        const typeBreakdown =
+          `${m.pdf_count || m.total_count} PDFs · ${m.docx_count || 0} DOCX` +
+          (m.xlsx_count ? ` · ${m.xlsx_count} XLSX` : "");
         const kpiData = [
-          { label: "Total Documents", val: String(m.total_count), sub: `${m.pdf_count || m.total_count} PDFs · ${m.docx_count || 0} DOCX` },
+          { label: "Total Documents", val: String(m.total_count), sub: typeBreakdown },
           { label: "Archive Volume", val: formatSize(m.unique_size_mb), sub: `${m.unique_count} unique files` },
           { label: "Inline Preview Ready", val: String(m.pages_count), sub: `${formatSize(m.pages_size_mb)} on Pages` },
           { label: "Heavy Books (>70 MB)", val: String(state.notes.filter((n) => n.is_heavy).length), sub: "Size badge protected" },
@@ -1907,8 +1918,8 @@
             const prevBtn = document.createElement("button");
             prevBtn.type = "button";
             prevBtn.className = "btn btn-primary";
-            const isDocx = note.file_type === "docx";
-            prevBtn.textContent = isDocx ? "Open" : (note.storage === "release" || note.size_mb > LARGE_PREVIEW_LIMIT_MB ? "Open" : "Preview");
+            const isOffice = note.file_type === "docx" || note.file_type === "xlsx";
+            prevBtn.textContent = isOffice ? "Open" : (note.storage === "release" || note.size_mb > LARGE_PREVIEW_LIMIT_MB ? "Open" : "Preview");
             prevBtn.addEventListener("click", () => openReader(note.id));
 
             const dlA = document.createElement("a");
@@ -1943,9 +1954,11 @@
           top.className = "doc-top";
 
           const isDocx = note.file_type === "docx";
+          const isXlsx = note.file_type === "xlsx";
+          const isOffice = isDocx || isXlsx;
           const icon = document.createElement("div");
-          icon.className = "pdf-icon" + (isDocx ? " docx" : "");
-          icon.textContent = isDocx ? "DOCX" : "PDF";
+          icon.className = "pdf-icon" + (isDocx ? " docx" : (isXlsx ? " xlsx" : ""));
+          icon.textContent = isDocx ? "DOCX" : (isXlsx ? "XLSX" : "PDF");
 
           const info = document.createElement("div");
           info.className = "doc-info";
@@ -1990,7 +2003,7 @@
           const prevBtn = document.createElement("button");
           prevBtn.type = "button";
           prevBtn.className = "btn btn-primary";
-          prevBtn.textContent = isDocx ? "Open" : (note.storage === "release" || note.size_mb > LARGE_PREVIEW_LIMIT_MB ? "Open" : "Preview");
+          prevBtn.textContent = isOffice ? "Open" : (note.storage === "release" || note.size_mb > LARGE_PREVIEW_LIMIT_MB ? "Open" : "Preview");
           prevBtn.addEventListener("click", () => openReader(note.id));
 
           const tabBtn = document.createElement("a");
@@ -2110,7 +2123,9 @@
         el.readerActions.appendChild(closeBtn);
 
         const isDocx = note.file_type === "docx";
-        if (!isDocx && note.storage === "pages" && note.size_mb <= LARGE_PREVIEW_LIMIT_MB) {
+        const isXlsx = note.file_type === "xlsx";
+        const isOffice = isDocx || isXlsx;
+        if (!isOffice && note.storage === "pages" && note.size_mb <= LARGE_PREVIEW_LIMIT_MB) {
           mountIframe(resolvedUrl, note.title);
         } else {
           el.readerBody.innerHTML = "";
@@ -2128,8 +2143,12 @@
           if (note.is_heavy) badges.appendChild(createBadge("Heavy (> 70 MB)", "heavy"));
           badges.appendChild(
             createBadge(
-              isDocx ? "Word Document (.docx)" : (note.storage === "release" ? "Direct Download" : "Inline Ready"),
-              isDocx ? "cdn" : (note.storage === "release" ? "cdn" : "inline")
+              isDocx
+                ? "Word Document (.docx)"
+                : isXlsx
+                  ? "Excel Spreadsheet (.xlsx)"
+                  : (note.storage === "release" ? "Direct Download" : "Inline Ready"),
+              isOffice ? "cdn" : (note.storage === "release" ? "cdn" : "inline")
             )
           );
           card.appendChild(badges);
@@ -2137,9 +2156,11 @@
           const p = document.createElement("p");
           p.textContent = isDocx
             ? `Word document (${formatSize(note.size_mb)}) — download to view.`
-            : note.storage === "release"
-              ? `Large file (${formatSize(note.size_mb)}) — click Download or Open in New Tab.`
-              : `Large PDF (${formatSize(note.size_mb)}) — choose preview or download.`;
+            : isXlsx
+              ? `Excel spreadsheet (${formatSize(note.size_mb)}) — download to view.`
+              : note.storage === "release"
+                ? `Large file (${formatSize(note.size_mb)}) — click Download or Open in New Tab.`
+                : `Large PDF (${formatSize(note.size_mb)}) — choose preview or download.`;
           card.appendChild(p);
 
           const row = document.createElement("div");
@@ -2147,7 +2168,7 @@
           row.style.flexWrap = "wrap";
           row.style.gap = "9px";
 
-          if (!isDocx && note.storage === "pages") {
+          if (!isOffice && note.storage === "pages") {
             const loadBtn = document.createElement("button");
             loadBtn.type = "button";
             loadBtn.className = "btn btn-primary";
@@ -2165,7 +2186,7 @@
           row.appendChild(newTab);
 
           const dl = document.createElement("a");
-          dl.className = isDocx || note.storage === "release" ? "btn btn-primary" : "btn";
+          dl.className = isOffice || note.storage === "release" ? "btn btn-primary" : "btn";
           dl.href = resolvedUrl;
           dl.download = note.filename;
           dl.textContent = `Download (${formatSize(note.size_mb)})`;

@@ -22,7 +22,7 @@ DEFAULT_PAGES_CAP_MB = 920
 DEFAULT_RELEASE_REPO = "raajmalhotra143/Notes-site"
 DEFAULT_RELEASE_TAG = "notes-assets"
 LFS_POINTER_PREFIX = b"version https://git-lfs.github.com/spec/v1"
-SUPPORTED_EXTS = {".pdf", ".docx"}
+SUPPORTED_EXTS = {".pdf", ".docx", ".xlsx"}
 
 
 def sha256_file(path: Path) -> str:
@@ -468,12 +468,14 @@ def build_site(
     release_entries = [n for n in notes_entries if n["storage"] == "release"]
     pdf_count = sum(1 for n in notes_entries if n["file_type"] == "pdf")
     docx_count = sum(1 for n in notes_entries if n["file_type"] == "docx")
+    xlsx_count = sum(1 for n in notes_entries if n["file_type"] == "xlsx")
 
     manifest = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "total_count": len(notes_entries),
         "pdf_count": pdf_count,
         "docx_count": docx_count,
+        "xlsx_count": xlsx_count,
         "unique_count": len(unique_blobs) if not pages_only else len(copied_hashes),
         "raw_total_count": len(records),
         "total_size_mb": round(total_bytes / MIB, 2),
@@ -522,8 +524,9 @@ def build_site(
             encoding="utf-8",
         )
 
+    xlsx_summary = f", {xlsx_count} XLSX" if xlsx_count else ""
     print(
-        f"Manifest built: {len(notes_entries)} files ({pdf_count} PDFs, {docx_count} DOCX; "
+        f"Manifest built: {len(notes_entries)} files ({pdf_count} PDFs, {docx_count} DOCX{xlsx_summary}; "
         f"{len(unique_blobs)} unique, {manifest['unique_size_mb']:.2f} MiB served / "
         f"{manifest['orig_unique_size_mb']:.2f} MiB original)"
     )
