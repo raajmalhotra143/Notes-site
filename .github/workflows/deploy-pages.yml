@@ -39,11 +39,9 @@ jobs:
       - name: Compute Mait-notes cache hashes
         id: lfs-hash
         run: |
-          LFS_HASH=$(git -C mait-notes ls-files -s -- ':(glob)**/*.pdf' | sha256sum | cut -d' ' -f1)
-          REL_HASH=$(git -C mait-notes ls-files -s -- .release-manifests | sha256sum | cut -d' ' -f1)
+          LFS_HASH=$(git -C mait-notes ls-files -s -- ':(glob)**/*.pdf' | grep -v 'Mait_notes/5th semester notes/' | sha256sum | cut -d' ' -f1)
           CONTENT_HASH=$(git -C mait-notes ls-files -s | sha256sum | cut -d' ' -f1)
           echo "hash=$LFS_HASH" >> "$GITHUB_OUTPUT"
-          echo "rel_hash=$REL_HASH" >> "$GITHUB_OUTPUT"
           echo "content_hash=$CONTENT_HASH" >> "$GITHUB_OUTPUT"
 
       - name: Check disk space and reclaim unused SDKs if tight
@@ -73,31 +71,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Restore source Release PDFs cache
-        id: source-rel-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: .source-release-cache
-          key: mait-notes-rel-${{ steps.lfs-hash.outputs.rel_hash }}
-          restore-keys: |
-            mait-notes-rel-
-
-      - name: Fetch external Release source PDFs
-        env:
-          MAIT_NOTES_READ_TOKEN: ${{ secrets.MAIT_NOTES_READ_TOKEN }}
-        run: |
-          python notes-site/scripts/fetch_release_assets.py \
-            --source mait-notes \
-            --cache-dir .source-release-cache \
-            --token-env MAIT_NOTES_READ_TOKEN
-
-      - name: Save source Release PDFs cache
-        if: steps.source-rel-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: .source-release-cache
-          key: mait-notes-rel-${{ steps.lfs-hash.outputs.rel_hash }}
 
       - name: Install cryptography for manifest encryption
         run: python -m pip install --quiet cryptography
